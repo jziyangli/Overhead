@@ -130,12 +130,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          if ($env:VERSION -eq '2.2.7') {
-            # The last development build predates published releases.
-            gh run download 47374174709 -n Overhead-2.2.6-x64 -D previous
-            if ($LASTEXITCODE) { throw 'Cannot download the 2.2.6 baseline' }
-            $old = 'previous/Overhead-2.2.6-x64.msi'
-            $hash = '3A47411CA79571E0FE36F4789AC6D7744608D2763B7ED4E00D545B6FE2E08726'
+          $reset = $env:VERSION -eq '1.0.0'
+          if ($reset) {
+            # The 2.x development series must be removed once before installing 1.0.0.
+            gh run download 47429312356 -n Overhead-2.2.7-x64 -D previous
+            if ($LASTEXITCODE) { throw 'Cannot download the 2.2.7 baseline' }
+            $old = 'previous/Overhead-2.2.7-x64.msi'
+            $hash = 'EE880D6EB0B38F226167C9F420D1AF326A2EA34504A361309BF60A69C9358ED8'
           } else {
             gh release download --pattern 'Overhead-*-x64.msi*' --dir previous
             if ($LASTEXITCODE) { throw 'Cannot download the last published release' }
@@ -146,7 +147,7 @@ jobs:
           }
           if ((Get-FileHash $old).Hash -ne $hash) { throw 'Previous installer checksum mismatch' }
           $msi = "candidate/Overhead-$env:VERSION-x64.msi"
-          .\validation\msi-lifecycle.ps1 -Package $msi -PreviousPackage $old
+          .\validation\msi-lifecycle.ps1 -Package $msi -PreviousPackage $old -VersionReset:$reset
   draft-release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: [build, upgrade]

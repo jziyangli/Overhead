@@ -1,5 +1,6 @@
-param([Parameter(Mandatory)][string]$Package, [string]$PreviousPackage, [switch]$CheckProfile)
+param([Parameter(Mandatory)][string]$Package, [string]$PreviousPackage, [switch]$CheckProfile, [switch]$VersionReset)
 $ErrorActionPreference='Stop'
+if ($VersionReset -and !$PreviousPackage) { throw 'The version reset test requires a previous package.' }
 $data=Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'Overhead'
 $install=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Programs\Overhead'
 $menu=Join-Path ([Environment]::GetFolderPath('Programs')) 'Overhead'
@@ -38,11 +39,18 @@ if($previous){
     Check-Install
     if ((Get-Startup) -notlike '*Overhead.exe" --background'){throw 'Previous package startup entry missing'}
     Remove-ItemProperty -LiteralPath $run -Name Overhead
+    if ($VersionReset) {
+        Invoke-Msi '/x' $previous
+        if (Test-Path (Join-Path $install 'Overhead.exe')) {throw 'Development build still installed'}
+        if ((Get-FileHash $settings).Hash -ne $before[0] -or (Get-FileHash $history).Hash -ne $before[1]) {throw 'Removing development build changed user data'}
+    }
 }
 Invoke-Msi '/i' $candidate
 Check-Install
-if ($previous -and (Has-Startup)) {throw 'Upgrade re-enabled disabled sign-in startup'}
-if (!$previous -and (Get-Startup) -notlike '*Overhead.exe" --background'){throw 'Missing sign-in startup entry'}
+$upgrade = $previous -and !$VersionReset
+if ($upgrade -and (Has-Startup)) {throw 'Upgrade re-enabled disabled sign-in startup'}
+if (!$upgrade -and (Get-Startup) -notlike '*Overhead.exe" --background'){throw 'Missing sign-in startup entry'}
+if ($VersionReset -and (Get-Item (Join-Path $install 'Overhead.dll')).VersionInfo.FileVersion -ne '1.0.0.0') {throw 'Expected the installed app to be 1.0.0'}
 if ((Get-FileHash $settings).Hash -ne $before[0] -or (Get-FileHash $history).Hash -ne $before[1]) {throw 'Install changed user data'}
 Invoke-Msi '/x' $candidate
 if ((Test-Path (Join-Path $install 'Overhead.exe')) -or (Test-Path (Join-Path $menu 'Overhead.lnk')) -or (Has-Startup)) {throw 'Uninstall left an executable, shortcut or startup entry'}

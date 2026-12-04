@@ -1,5 +1,9 @@
 # Windows handover and release evidence
 
+## 1.0.0 version reset, December 4, 2026
+
+Windows PowerShell version tests, the v1.0.0 project/tag comparison, lifecycle script parsing and all four release review tests passed locally. The existing MSI downgrade guard remains active. The tag workflow tests uninstalling the 2.2.7 development build before installing 1.0.0 on a disposable runner. This is a fresh install, so sign-in startup defaults to enabled. Later version tags use the ordinary in-place upgrade checks.
+
 ## 2.2.7 first GitHub release candidate, December 4, 2026
 
 The local Windows build passed version tests and the worker subprocess smoke test. `Build-MSI.ps1 -PublishDirectory .build-tools\publish-2.2.7` produced an unsigned x64 package. The README checksum command matched. `validation/validate-msi.ps1` with the 2.2.6 previous package passed upgrade metadata checks, all 512 payload comparisons and isolated Release Overview startup. The four release review tests and local documentation link checks passed. The tag workflow separately checks an actual upgrade on a disposable runner. Interactive Windows sign-in, visible notification banners and live monitoring still need acceptance on this candidate.

@@ -23,7 +23,7 @@ Set-Location ..
 python validation/process_smoke.py app/Overhead.Engine.exe
 dotnet test tests/Overhead.Tests/Overhead.Tests.csproj -c Release
 .\Build-MSI.cmd
-.\validation\validate-msi.ps1 -Package msi\Overhead-2.2.7-x64.msi -Published dist
+.\validation\validate-msi.ps1 -Package msi\Overhead-1.0.0-x64.msi -Published dist
 ```
 
 For a clean custom publish destination, pass a new directory to `Build-MSI.ps1 -PublishDirectory`. Keep the engine and frontend from the same build.
