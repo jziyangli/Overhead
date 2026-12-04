@@ -1,0 +1,10 @@
+.build-tools/
+.go-windows.zip
+.vs/
+.wix/
+bin/
+obj/
+TestResults/
+/dist/
+/msi/
+__pycache__/

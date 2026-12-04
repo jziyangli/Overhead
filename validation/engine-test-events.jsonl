@@ -1,0 +1,497 @@
+{"Time":"2026-11-29T16:57:21.306871206Z","Action":"start","Package":"overhead/cmd/worker"}
+{"Time":"2026-11-29T16:57:21.309476115Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestJournalRestartBeforeAck"}
+{"Time":"2026-11-29T16:57:21.309490636Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestJournalRestartBeforeAck","Output":"=== RUN   TestJournalRestartBeforeAck\n"}
+{"Time":"2026-11-29T16:57:21.309760255Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestJournalRestartBeforeAck","Output":"--- PASS: TestJournalRestartBeforeAck (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.309766164Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestJournalRestartBeforeAck","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.309783129Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestJournalLocationChangePreservesPending"}
+{"Time":"2026-11-29T16:57:21.309785182Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestJournalLocationChangePreservesPending","Output":"=== RUN   TestJournalLocationChangePreservesPending\n"}
+{"Time":"2026-11-29T16:57:21.309802187Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestJournalLocationChangePreservesPending","Output":"--- PASS: TestJournalLocationChangePreservesPending (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.309805592Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestJournalLocationChangePreservesPending","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.309809808Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestRetryDelay"}
+{"Time":"2026-11-29T16:57:21.309811751Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestRetryDelay","Output":"=== RUN   TestRetryDelay\n"}
+{"Time":"2026-11-29T16:57:21.309814265Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestRetryDelay","Output":"--- PASS: TestRetryDelay (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.309816598Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestRetryDelay","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.309818291Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestCommandReader"}
+{"Time":"2026-11-29T16:57:21.309819833Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestCommandReader","Output":"=== RUN   TestCommandReader\n"}
+{"Time":"2026-11-29T16:57:21.309845571Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestCommandReader","Output":"--- PASS: TestCommandReader (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.309848455Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestCommandReader","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.309852211Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestMonitorPersistBeforeEmitAndAck"}
+{"Time":"2026-11-29T16:57:21.309853693Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestMonitorPersistBeforeEmitAndAck","Output":"=== RUN   TestMonitorPersistBeforeEmitAndAck\n"}
+{"Time":"2026-11-29T16:57:21.311464483Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestMonitorPersistBeforeEmitAndAck","Output":"--- PASS: TestMonitorPersistBeforeEmitAndAck (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.311472305Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestMonitorPersistBeforeEmitAndAck","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.3114761Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestMonitorStorageFailureDoesNotEmit"}
+{"Time":"2026-11-29T16:57:21.311478073Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestMonitorStorageFailureDoesNotEmit","Output":"=== RUN   TestMonitorStorageFailureDoesNotEmit\n"}
+{"Time":"2026-11-29T16:57:21.311595156Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestMonitorStorageFailureDoesNotEmit","Output":"--- PASS: TestMonitorStorageFailureDoesNotEmit (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.311600394Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestMonitorStorageFailureDoesNotEmit","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.311602747Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestMonitorReplayWithoutPollDuringBackoff"}
+{"Time":"2026-11-29T16:57:21.31160454Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestMonitorReplayWithoutPollDuringBackoff","Output":"=== RUN   TestMonitorReplayWithoutPollDuringBackoff\n"}
+{"Time":"2026-11-29T16:57:21.311627033Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestMonitorReplayWithoutPollDuringBackoff","Output":"--- PASS: TestMonitorReplayWithoutPollDuringBackoff (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.311629657Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestMonitorReplayWithoutPollDuringBackoff","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.3116319Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestMonitorPersistsRetryAfter"}
+{"Time":"2026-11-29T16:57:21.311635385Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestMonitorPersistsRetryAfter","Output":"=== RUN   TestMonitorPersistsRetryAfter\n"}
+{"Time":"2026-11-29T16:57:21.311921759Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestMonitorPersistsRetryAfter","Output":"--- PASS: TestMonitorPersistsRetryAfter (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.311927337Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestMonitorPersistsRetryAfter","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.311929941Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestBudgetIsDurableBeforeNetwork"}
+{"Time":"2026-11-29T16:57:21.311931733Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestBudgetIsDurableBeforeNetwork","Output":"=== RUN   TestBudgetIsDurableBeforeNetwork\n"}
+{"Time":"2026-11-29T16:57:21.312504049Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestBudgetIsDurableBeforeNetwork","Output":"--- PASS: TestBudgetIsDurableBeforeNetwork (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.312509257Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestBudgetIsDurableBeforeNetwork","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.31251177Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestBudgetFailurePreventsNetwork"}
+{"Time":"2026-11-29T16:57:21.312513603Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestBudgetFailurePreventsNetwork","Output":"=== RUN   TestBudgetFailurePreventsNetwork\n"}
+{"Time":"2026-11-29T16:57:21.312669293Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestBudgetFailurePreventsNetwork","Output":"--- PASS: TestBudgetFailurePreventsNetwork (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.312672157Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestBudgetFailurePreventsNetwork","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.312674331Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestQuotaExhaustedSkipsNetwork"}
+{"Time":"2026-11-29T16:57:21.312676243Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestQuotaExhaustedSkipsNetwork","Output":"=== RUN   TestQuotaExhaustedSkipsNetwork\n"}
+{"Time":"2026-11-29T16:57:21.312772996Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestQuotaExhaustedSkipsNetwork","Output":"--- PASS: TestQuotaExhaustedSkipsNetwork (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.312775891Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestQuotaExhaustedSkipsNetwork","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.312796812Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestProviderCooldownSurvivesSwitch"}
+{"Time":"2026-11-29T16:57:21.312798825Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestProviderCooldownSurvivesSwitch","Output":"=== RUN   TestProviderCooldownSurvivesSwitch\n"}
+{"Time":"2026-11-29T16:57:21.312841488Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestProviderCooldownSurvivesSwitch","Output":"--- PASS: TestProviderCooldownSurvivesSwitch (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.312843671Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestProviderCooldownSurvivesSwitch","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.312845934Z","Action":"run","Package":"overhead/cmd/worker","Test":"TestFlightMessageUTF8AndIdentity"}
+{"Time":"2026-11-29T16:57:21.312847577Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestFlightMessageUTF8AndIdentity","Output":"=== RUN   TestFlightMessageUTF8AndIdentity\n"}
+{"Time":"2026-11-29T16:57:21.312923689Z","Action":"output","Package":"overhead/cmd/worker","Test":"TestFlightMessageUTF8AndIdentity","Output":"--- PASS: TestFlightMessageUTF8AndIdentity (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.312926183Z","Action":"pass","Package":"overhead/cmd/worker","Test":"TestFlightMessageUTF8AndIdentity","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.312928166Z","Action":"output","Package":"overhead/cmd/worker","Output":"PASS\n"}
+{"Time":"2026-11-29T16:57:21.313065449Z","Action":"output","Package":"overhead/cmd/worker","Output":"ok  \toverhead/cmd/worker\t0.006s\n"}
+{"Time":"2026-11-29T16:57:21.313076545Z","Action":"pass","Package":"overhead/cmd/worker","Elapsed":0.006}
+{"Time":"2026-11-29T16:57:21.357428934Z","Action":"start","Package":"overhead/internal/core"}
+{"Time":"2026-11-29T16:57:21.359697972Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges"}
+{"Time":"2026-11-29T16:57:21.359712754Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges","Output":"=== RUN   TestQualificationEdges\n"}
+{"Time":"2026-11-29T16:57:21.359761626Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/exact_radius_and_altitude"}
+{"Time":"2026-11-29T16:57:21.35976465Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/exact_radius_and_altitude","Output":"=== RUN   TestQualificationEdges/exact_radius_and_altitude\n"}
+{"Time":"2026-11-29T16:57:21.359769708Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/exact_radius_and_altitude","Output":"--- PASS: TestQualificationEdges/exact_radius_and_altitude (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359779322Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/exact_radius_and_altitude","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359783248Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/invalid_latitude"}
+{"Time":"2026-11-29T16:57:21.359785561Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/invalid_latitude","Output":"=== RUN   TestQualificationEdges/invalid_latitude\n"}
+{"Time":"2026-11-29T16:57:21.359808445Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/invalid_latitude","Output":"--- PASS: TestQualificationEdges/invalid_latitude (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359812671Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/invalid_latitude","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359814784Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/NaN_position"}
+{"Time":"2026-11-29T16:57:21.359816317Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/NaN_position","Output":"=== RUN   TestQualificationEdges/NaN_position\n"}
+{"Time":"2026-11-29T16:57:21.35981851Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/NaN_position","Output":"--- PASS: TestQualificationEdges/NaN_position (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359820373Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/NaN_position","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359822436Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/infinite_position"}
+{"Time":"2026-11-29T16:57:21.359824008Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/infinite_position","Output":"=== RUN   TestQualificationEdges/infinite_position\n"}
+{"Time":"2026-11-29T16:57:21.359828465Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/infinite_position","Output":"--- PASS: TestQualificationEdges/infinite_position (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359830317Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/infinite_position","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359835125Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/missing_longitude"}
+{"Time":"2026-11-29T16:57:21.359841444Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/missing_longitude","Output":"=== RUN   TestQualificationEdges/missing_longitude\n"}
+{"Time":"2026-11-29T16:57:21.359843817Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/missing_longitude","Output":"--- PASS: TestQualificationEdges/missing_longitude (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.35984585Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/missing_longitude","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359847723Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/invalid_ID"}
+{"Time":"2026-11-29T16:57:21.359849295Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/invalid_ID","Output":"=== RUN   TestQualificationEdges/invalid_ID\n"}
+{"Time":"2026-11-29T16:57:21.359851218Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/invalid_ID","Output":"--- PASS: TestQualificationEdges/invalid_ID (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359853001Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/invalid_ID","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359854643Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/non_ICAO_ID"}
+{"Time":"2026-11-29T16:57:21.359856176Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/non_ICAO_ID","Output":"=== RUN   TestQualificationEdges/non_ICAO_ID\n"}
+{"Time":"2026-11-29T16:57:21.359858068Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/non_ICAO_ID","Output":"--- PASS: TestQualificationEdges/non_ICAO_ID (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359859771Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/non_ICAO_ID","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359861303Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/negative_age"}
+{"Time":"2026-11-29T16:57:21.359864548Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/negative_age","Output":"=== RUN   TestQualificationEdges/negative_age\n"}
+{"Time":"2026-11-29T16:57:21.359866912Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/negative_age","Output":"--- PASS: TestQualificationEdges/negative_age (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359868724Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/negative_age","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359871298Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/NaN_age"}
+{"Time":"2026-11-29T16:57:21.3598729Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/NaN_age","Output":"=== RUN   TestQualificationEdges/NaN_age\n"}
+{"Time":"2026-11-29T16:57:21.359876866Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/NaN_age","Output":"--- PASS: TestQualificationEdges/NaN_age (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359878799Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/NaN_age","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359884548Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/maximum_age"}
+{"Time":"2026-11-29T16:57:21.35988588Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/maximum_age","Output":"=== RUN   TestQualificationEdges/maximum_age\n"}
+{"Time":"2026-11-29T16:57:21.359887832Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/maximum_age","Output":"--- PASS: TestQualificationEdges/maximum_age (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359905779Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/maximum_age","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359908022Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/null_altitude_falls_back"}
+{"Time":"2026-11-29T16:57:21.359911537Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/null_altitude_falls_back","Output":"=== RUN   TestQualificationEdges/null_altitude_falls_back\n"}
+{"Time":"2026-11-29T16:57:21.359914181Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/null_altitude_falls_back","Output":"--- PASS: TestQualificationEdges/null_altitude_falls_back (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359916645Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/null_altitude_falls_back","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359921622Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/unknown_altitude_rejected"}
+{"Time":"2026-11-29T16:57:21.359923465Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/unknown_altitude_rejected","Output":"=== RUN   TestQualificationEdges/unknown_altitude_rejected\n"}
+{"Time":"2026-11-29T16:57:21.359927381Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/unknown_altitude_rejected","Output":"--- PASS: TestQualificationEdges/unknown_altitude_rejected (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359929354Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/unknown_altitude_rejected","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359931267Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/ground_excluded_despite_GNSS"}
+{"Time":"2026-11-29T16:57:21.359933029Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/ground_excluded_despite_GNSS","Output":"=== RUN   TestQualificationEdges/ground_excluded_despite_GNSS\n"}
+{"Time":"2026-11-29T16:57:21.359935443Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/ground_excluded_despite_GNSS","Output":"--- PASS: TestQualificationEdges/ground_excluded_despite_GNSS (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.359937326Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/ground_excluded_despite_GNSS","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.359939048Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/zero_altitude_not_missing"}
+{"Time":"2026-11-29T16:57:21.35994057Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/zero_altitude_not_missing","Output":"=== RUN   TestQualificationEdges/zero_altitude_not_missing\n"}
+{"Time":"2026-11-29T16:57:21.360028951Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/zero_altitude_not_missing","Output":"--- PASS: TestQualificationEdges/zero_altitude_not_missing (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.360032186Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/zero_altitude_not_missing","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.360059847Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualificationEdges/below_site_altitude"}
+{"Time":"2026-11-29T16:57:21.36006203Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/below_site_altitude","Output":"=== RUN   TestQualificationEdges/below_site_altitude\n"}
+{"Time":"2026-11-29T16:57:21.360077793Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges/below_site_altitude","Output":"--- PASS: TestQualificationEdges/below_site_altitude (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.360079846Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges/below_site_altitude","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.360082089Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualificationEdges","Output":"--- PASS: TestQualificationEdges (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.360084743Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualificationEdges","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.360088669Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges"}
+{"Time":"2026-11-29T16:57:21.360090382Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges","Output":"=== RUN   TestSnapshotEdges\n"}
+{"Time":"2026-11-29T16:57:21.372741635Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/empty_list"}
+{"Time":"2026-11-29T16:57:21.372755275Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/empty_list","Output":"=== RUN   TestSnapshotEdges/empty_list\n"}
+{"Time":"2026-11-29T16:57:21.374328169Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/empty_list","Output":"--- PASS: TestSnapshotEdges/empty_list (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.374695151Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/empty_list","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.374704956Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/explicit_empty"}
+{"Time":"2026-11-29T16:57:21.37470736Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/explicit_empty","Output":"=== RUN   TestSnapshotEdges/explicit_empty\n"}
+{"Time":"2026-11-29T16:57:21.374959142Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/explicit_empty","Output":"--- PASS: TestSnapshotEdges/explicit_empty (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.374964429Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/explicit_empty","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.374967274Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/empty_object"}
+{"Time":"2026-11-29T16:57:21.374970148Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/empty_object","Output":"=== RUN   TestSnapshotEdges/empty_object\n"}
+{"Time":"2026-11-29T16:57:21.375321637Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/empty_object","Output":"--- PASS: TestSnapshotEdges/empty_object (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.375326284Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/empty_object","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.375328838Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/null"}
+{"Time":"2026-11-29T16:57:21.375330791Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/null","Output":"=== RUN   TestSnapshotEdges/null\n"}
+{"Time":"2026-11-29T16:57:21.375872241Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/null","Output":"--- PASS: TestSnapshotEdges/null (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.375880593Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/null","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.375883447Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/error"}
+{"Time":"2026-11-29T16:57:21.375885731Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/error","Output":"=== RUN   TestSnapshotEdges/error\n"}
+{"Time":"2026-11-29T16:57:21.376287624Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/error","Output":"--- PASS: TestSnapshotEdges/error (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.376293073Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/error","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.376296437Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/partial"}
+{"Time":"2026-11-29T16:57:21.376298641Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/partial","Output":"=== RUN   TestSnapshotEdges/partial\n"}
+{"Time":"2026-11-29T16:57:21.376676719Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/partial","Output":"--- PASS: TestSnapshotEdges/partial (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.376681176Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/partial","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.376687575Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/trailing_garbage"}
+{"Time":"2026-11-29T16:57:21.376689118Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/trailing_garbage","Output":"=== RUN   TestSnapshotEdges/trailing_garbage\n"}
+{"Time":"2026-11-29T16:57:21.377173403Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/trailing_garbage","Output":"--- PASS: TestSnapshotEdges/trailing_garbage (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.377181615Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/trailing_garbage","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.377185231Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/two_documents"}
+{"Time":"2026-11-29T16:57:21.377187013Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/two_documents","Output":"=== RUN   TestSnapshotEdges/two_documents\n"}
+{"Time":"2026-11-29T16:57:21.377641665Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/two_documents","Output":"--- PASS: TestSnapshotEdges/two_documents (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.377649817Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/two_documents","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.377652511Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/stale"}
+{"Time":"2026-11-29T16:57:21.377654454Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/stale","Output":"=== RUN   TestSnapshotEdges/stale\n"}
+{"Time":"2026-11-29T16:57:21.378282702Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/stale","Output":"--- PASS: TestSnapshotEdges/stale (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.378292387Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/stale","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.378296793Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/future"}
+{"Time":"2026-11-29T16:57:21.378299397Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/future","Output":"=== RUN   TestSnapshotEdges/future\n"}
+{"Time":"2026-11-29T16:57:21.378421127Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/future","Output":"--- PASS: TestSnapshotEdges/future (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.37844348Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/future","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.378456269Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/milliseconds"}
+{"Time":"2026-11-29T16:57:21.378458232Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/milliseconds","Output":"=== RUN   TestSnapshotEdges/milliseconds\n"}
+{"Time":"2026-11-29T16:57:21.378851112Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/milliseconds","Output":"--- PASS: TestSnapshotEdges/milliseconds (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.378860446Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/milliseconds","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.37886315Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/seconds"}
+{"Time":"2026-11-29T16:57:21.378865984Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/seconds","Output":"=== RUN   TestSnapshotEdges/seconds\n"}
+{"Time":"2026-11-29T16:57:21.379124266Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/seconds","Output":"--- PASS: TestSnapshotEdges/seconds (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.379129323Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/seconds","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.379131507Z","Action":"run","Package":"overhead/internal/core","Test":"TestSnapshotEdges/oversize"}
+{"Time":"2026-11-29T16:57:21.379137726Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/oversize","Output":"=== RUN   TestSnapshotEdges/oversize\n"}
+{"Time":"2026-11-29T16:57:21.42895199Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges/oversize","Output":"--- PASS: TestSnapshotEdges/oversize (0.05s)\n"}
+{"Time":"2026-11-29T16:57:21.428993271Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges/oversize","Elapsed":0.05}
+{"Time":"2026-11-29T16:57:21.428999831Z","Action":"output","Package":"overhead/internal/core","Test":"TestSnapshotEdges","Output":"--- PASS: TestSnapshotEdges (0.07s)\n"}
+{"Time":"2026-11-29T16:57:21.429002936Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSnapshotEdges","Elapsed":0.07}
+{"Time":"2026-11-29T16:57:21.429005199Z","Action":"run","Package":"overhead/internal/core","Test":"TestDuplicateAndReorderedSnapshots"}
+{"Time":"2026-11-29T16:57:21.429040241Z","Action":"output","Package":"overhead/internal/core","Test":"TestDuplicateAndReorderedSnapshots","Output":"=== RUN   TestDuplicateAndReorderedSnapshots\n"}
+{"Time":"2026-11-29T16:57:21.429047051Z","Action":"output","Package":"overhead/internal/core","Test":"TestDuplicateAndReorderedSnapshots","Output":"--- PASS: TestDuplicateAndReorderedSnapshots (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.429049274Z","Action":"pass","Package":"overhead/internal/core","Test":"TestDuplicateAndReorderedSnapshots","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.429051858Z","Action":"run","Package":"overhead/internal/core","Test":"TestClockRollback"}
+{"Time":"2026-11-29T16:57:21.429054121Z","Action":"output","Package":"overhead/internal/core","Test":"TestClockRollback","Output":"=== RUN   TestClockRollback\n"}
+{"Time":"2026-11-29T16:57:21.429056285Z","Action":"output","Package":"overhead/internal/core","Test":"TestClockRollback","Output":"--- PASS: TestClockRollback (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.429058137Z","Action":"pass","Package":"overhead/internal/core","Test":"TestClockRollback","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.42905994Z","Action":"run","Package":"overhead/internal/core","Test":"TestTrackerLongGapFirstMiss"}
+{"Time":"2026-11-29T16:57:21.429061492Z","Action":"output","Package":"overhead/internal/core","Test":"TestTrackerLongGapFirstMiss","Output":"=== RUN   TestTrackerLongGapFirstMiss\n"}
+{"Time":"2026-11-29T16:57:21.429064497Z","Action":"output","Package":"overhead/internal/core","Test":"TestTrackerLongGapFirstMiss","Output":"--- PASS: TestTrackerLongGapFirstMiss (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.429066389Z","Action":"pass","Package":"overhead/internal/core","Test":"TestTrackerLongGapFirstMiss","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.429068242Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRedirectDoesNotLeakKey"}
+{"Time":"2026-11-29T16:57:21.429069815Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRedirectDoesNotLeakKey","Output":"=== RUN   TestProviderRedirectDoesNotLeakKey\n"}
+{"Time":"2026-11-29T16:57:21.429683241Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRedirectDoesNotLeakKey","Output":"--- PASS: TestProviderRedirectDoesNotLeakKey (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.429706966Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRedirectDoesNotLeakKey","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.42971001Z","Action":"run","Package":"overhead/internal/core","Test":"TestStorageOverwriteAndMalformed"}
+{"Time":"2026-11-29T16:57:21.429711843Z","Action":"output","Package":"overhead/internal/core","Test":"TestStorageOverwriteAndMalformed","Output":"=== RUN   TestStorageOverwriteAndMalformed\n"}
+{"Time":"2026-11-29T16:57:21.433436737Z","Action":"output","Package":"overhead/internal/core","Test":"TestStorageOverwriteAndMalformed","Output":"--- PASS: TestStorageOverwriteAndMalformed (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.433467112Z","Action":"pass","Package":"overhead/internal/core","Test":"TestStorageOverwriteAndMalformed","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.433474523Z","Action":"run","Package":"overhead/internal/core","Test":"TestFormattingUntrustedNewlines"}
+{"Time":"2026-11-29T16:57:21.433476616Z","Action":"output","Package":"overhead/internal/core","Test":"TestFormattingUntrustedNewlines","Output":"=== RUN   TestFormattingUntrustedNewlines\n"}
+{"Time":"2026-11-29T16:57:21.433489705Z","Action":"output","Package":"overhead/internal/core","Test":"TestFormattingUntrustedNewlines","Output":"--- PASS: TestFormattingUntrustedNewlines (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.433580299Z","Action":"pass","Package":"overhead/internal/core","Test":"TestFormattingUntrustedNewlines","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.433582603Z","Action":"run","Package":"overhead/internal/core","Test":"TestDistance"}
+{"Time":"2026-11-29T16:57:21.433584295Z","Action":"output","Package":"overhead/internal/core","Test":"TestDistance","Output":"=== RUN   TestDistance\n"}
+{"Time":"2026-11-29T16:57:21.433586598Z","Action":"output","Package":"overhead/internal/core","Test":"TestDistance","Output":"--- PASS: TestDistance (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.433597845Z","Action":"pass","Package":"overhead/internal/core","Test":"TestDistance","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.433599828Z","Action":"run","Package":"overhead/internal/core","Test":"TestQualification"}
+{"Time":"2026-11-29T16:57:21.43360118Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualification","Output":"=== RUN   TestQualification\n"}
+{"Time":"2026-11-29T16:57:21.433603553Z","Action":"output","Package":"overhead/internal/core","Test":"TestQualification","Output":"--- PASS: TestQualification (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.433606157Z","Action":"pass","Package":"overhead/internal/core","Test":"TestQualification","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.43360807Z","Action":"run","Package":"overhead/internal/core","Test":"TestTracker"}
+{"Time":"2026-11-29T16:57:21.433610123Z","Action":"output","Package":"overhead/internal/core","Test":"TestTracker","Output":"=== RUN   TestTracker\n"}
+{"Time":"2026-11-29T16:57:21.433613578Z","Action":"output","Package":"overhead/internal/core","Test":"TestTracker","Output":"--- PASS: TestTracker (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.433615511Z","Action":"pass","Package":"overhead/internal/core","Test":"TestTracker","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.433617114Z","Action":"run","Package":"overhead/internal/core","Test":"TestTrackerRestart"}
+{"Time":"2026-11-29T16:57:21.433618866Z","Action":"output","Package":"overhead/internal/core","Test":"TestTrackerRestart","Output":"=== RUN   TestTrackerRestart\n"}
+{"Time":"2026-11-29T16:57:21.433747486Z","Action":"output","Package":"overhead/internal/core","Test":"TestTrackerRestart","Output":"--- PASS: TestTrackerRestart (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.433750631Z","Action":"pass","Package":"overhead/internal/core","Test":"TestTrackerRestart","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.433752554Z","Action":"run","Package":"overhead/internal/core","Test":"TestDifferentAircraftSameCallsign"}
+{"Time":"2026-11-29T16:57:21.433754196Z","Action":"output","Package":"overhead/internal/core","Test":"TestDifferentAircraftSameCallsign","Output":"=== RUN   TestDifferentAircraftSameCallsign\n"}
+{"Time":"2026-11-29T16:57:21.433756289Z","Action":"output","Package":"overhead/internal/core","Test":"TestDifferentAircraftSameCallsign","Output":"--- PASS: TestDifferentAircraftSameCallsign (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.433758122Z","Action":"pass","Package":"overhead/internal/core","Test":"TestDifferentAircraftSameCallsign","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.433760475Z","Action":"run","Package":"overhead/internal/core","Test":"TestTrackerExpiresAfterLongBlindPeriod"}
+{"Time":"2026-11-29T16:57:21.433762088Z","Action":"output","Package":"overhead/internal/core","Test":"TestTrackerExpiresAfterLongBlindPeriod","Output":"=== RUN   TestTrackerExpiresAfterLongBlindPeriod\n"}
+{"Time":"2026-11-29T16:57:21.433772573Z","Action":"output","Package":"overhead/internal/core","Test":"TestTrackerExpiresAfterLongBlindPeriod","Output":"--- PASS: TestTrackerExpiresAfterLongBlindPeriod (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.433778442Z","Action":"pass","Package":"overhead/internal/core","Test":"TestTrackerExpiresAfterLongBlindPeriod","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.433781206Z","Action":"run","Package":"overhead/internal/core","Test":"TestHTTP"}
+{"Time":"2026-11-29T16:57:21.43378364Z","Action":"output","Package":"overhead/internal/core","Test":"TestHTTP","Output":"=== RUN   TestHTTP\n"}
+{"Time":"2026-11-29T16:57:21.434533147Z","Action":"output","Package":"overhead/internal/core","Test":"TestHTTP","Output":"--- PASS: TestHTTP (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.434543072Z","Action":"pass","Package":"overhead/internal/core","Test":"TestHTTP","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.434546136Z","Action":"run","Package":"overhead/internal/core","Test":"TestRateLimit"}
+{"Time":"2026-11-29T16:57:21.434550322Z","Action":"output","Package":"overhead/internal/core","Test":"TestRateLimit","Output":"=== RUN   TestRateLimit\n"}
+{"Time":"2026-11-29T16:57:21.434715637Z","Action":"output","Package":"overhead/internal/core","Test":"TestRateLimit","Output":"--- PASS: TestRateLimit (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.43473116Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRateLimit","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.434742917Z","Action":"run","Package":"overhead/internal/core","Test":"TestValidation"}
+{"Time":"2026-11-29T16:57:21.43474508Z","Action":"output","Package":"overhead/internal/core","Test":"TestValidation","Output":"=== RUN   TestValidation\n"}
+{"Time":"2026-11-29T16:57:21.434761484Z","Action":"output","Package":"overhead/internal/core","Test":"TestValidation","Output":"--- PASS: TestValidation (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.434768875Z","Action":"pass","Package":"overhead/internal/core","Test":"TestValidation","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.434778089Z","Action":"run","Package":"overhead/internal/core","Test":"TestSyntheticAirspaceReplay"}
+{"Time":"2026-11-29T16:57:21.434783317Z","Action":"output","Package":"overhead/internal/core","Test":"TestSyntheticAirspaceReplay","Output":"=== RUN   TestSyntheticAirspaceReplay\n"}
+{"Time":"2026-11-29T16:57:21.457639368Z","Action":"output","Package":"overhead/internal/core","Test":"TestSyntheticAirspaceReplay","Output":"    simulation_test.go:83: fixed={polls:480 confirmed:21 estimated:0 falsePos:0 actual:153}; fixed+interpolation={polls:480 confirmed:21 estimated:118 falsePos:0 actual:153}; adaptive+interpolation={polls:401 confirmed:144 estimated:8 falsePos:0 actual:153}\n"}
+{"Time":"2026-11-29T16:57:21.458220277Z","Action":"output","Package":"overhead/internal/core","Test":"TestSyntheticAirspaceReplay","Output":"--- PASS: TestSyntheticAirspaceReplay (0.02s)\n"}
+{"Time":"2026-11-29T16:57:21.458230061Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSyntheticAirspaceReplay","Elapsed":0.02}
+{"Time":"2026-11-29T16:57:21.45823588Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRules"}
+{"Time":"2026-11-29T16:57:21.458238013Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules","Output":"=== RUN   TestProviderRules\n"}
+{"Time":"2026-11-29T16:57:21.458240216Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-180-false-true"}
+{"Time":"2026-11-29T16:57:21.458242199Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-180-false-true","Output":"=== RUN   TestProviderRules/adsb.lol-180-false-true\n"}
+{"Time":"2026-11-29T16:57:21.458245314Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-180-false-true","Output":"--- PASS: TestProviderRules/adsb.lol-180-false-true (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.458247377Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-180-false-true","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.45824971Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-90-false-true"}
+{"Time":"2026-11-29T16:57:21.458257792Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-90-false-true","Output":"=== RUN   TestProviderRules/adsb.lol-90-false-true\n"}
+{"Time":"2026-11-29T16:57:21.458265604Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-90-false-true","Output":"--- PASS: TestProviderRules/adsb.lol-90-false-true (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.458267897Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-90-false-true","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.458271282Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-15-true-true"}
+{"Time":"2026-11-29T16:57:21.458272784Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-15-true-true","Output":"=== RUN   TestProviderRules/adsb.lol-15-true-true\n"}
+{"Time":"2026-11-29T16:57:21.458274907Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-15-true-true","Output":"--- PASS: TestProviderRules/adsb.lol-15-true-true (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.4582767Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-15-true-true","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.458278573Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-180-true-true"}
+{"Time":"2026-11-29T16:57:21.458280135Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-180-true-true","Output":"=== RUN   TestProviderRules/adsb.lol-180-true-true\n"}
+{"Time":"2026-11-29T16:57:21.458282188Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-180-true-true","Output":"--- PASS: TestProviderRules/adsb.lol-180-true-true (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.458284041Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.lol-180-true-true","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.458285804Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.fi-10-false-true"}
+{"Time":"2026-11-29T16:57:21.458287316Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.fi-10-false-true","Output":"=== RUN   TestProviderRules/adsb.fi-10-false-true\n"}
+{"Time":"2026-11-29T16:57:21.458289449Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.fi-10-false-true","Output":"--- PASS: TestProviderRules/adsb.fi-10-false-true (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.458291542Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRules/adsb.fi-10-false-true","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.458293245Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRules/flyitalyadsb.com-10-false-true"}
+{"Time":"2026-11-29T16:57:21.458294807Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/flyitalyadsb.com-10-false-true","Output":"=== RUN   TestProviderRules/flyitalyadsb.com-10-false-true\n"}
+{"Time":"2026-11-29T16:57:21.458299334Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/flyitalyadsb.com-10-false-true","Output":"--- PASS: TestProviderRules/flyitalyadsb.com-10-false-true (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.458301787Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRules/flyitalyadsb.com-10-false-true","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.45830369Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRules/flyitalyadsb.com-10-false-false"}
+{"Time":"2026-11-29T16:57:21.458305262Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/flyitalyadsb.com-10-false-false","Output":"=== RUN   TestProviderRules/flyitalyadsb.com-10-false-false\n"}
+{"Time":"2026-11-29T16:57:21.458307295Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/flyitalyadsb.com-10-false-false","Output":"--- PASS: TestProviderRules/flyitalyadsb.com-10-false-false (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.458311091Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRules/flyitalyadsb.com-10-false-false","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.458312904Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRules/airplanes.live-600-false-true"}
+{"Time":"2026-11-29T16:57:21.458314326Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/airplanes.live-600-false-true","Output":"=== RUN   TestProviderRules/airplanes.live-600-false-true\n"}
+{"Time":"2026-11-29T16:57:21.458316228Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/airplanes.live-600-false-true","Output":"--- PASS: TestProviderRules/airplanes.live-600-false-true (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.458318031Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRules/airplanes.live-600-false-true","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.458319684Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderRules/unknown-10-false-false"}
+{"Time":"2026-11-29T16:57:21.458321216Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/unknown-10-false-false","Output":"=== RUN   TestProviderRules/unknown-10-false-false\n"}
+{"Time":"2026-11-29T16:57:21.458323289Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules/unknown-10-false-false","Output":"--- PASS: TestProviderRules/unknown-10-false-false (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.458325042Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRules/unknown-10-false-false","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.458327034Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderRules","Output":"--- PASS: TestProviderRules (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.458328827Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderRules","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.4583306Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials"}
+{"Time":"2026-11-29T16:57:21.458332092Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials","Output":"=== RUN   TestProviderEndpointAndCredentials\n"}
+{"Time":"2026-11-29T16:57:21.458333694Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/adsb.lol"}
+{"Time":"2026-11-29T16:57:21.458335197Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/adsb.lol","Output":"=== RUN   TestProviderEndpointAndCredentials/adsb.lol\n"}
+{"Time":"2026-11-29T16:57:21.458646627Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/adsb.lol","Output":"--- PASS: TestProviderEndpointAndCredentials/adsb.lol (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.458653437Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/adsb.lol","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.45865582Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/adsb.fi"}
+{"Time":"2026-11-29T16:57:21.458657513Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/adsb.fi","Output":"=== RUN   TestProviderEndpointAndCredentials/adsb.fi\n"}
+{"Time":"2026-11-29T16:57:21.459111864Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/adsb.fi","Output":"--- PASS: TestProviderEndpointAndCredentials/adsb.fi (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.459119255Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/adsb.fi","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.459121629Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/flyitalyadsb.com"}
+{"Time":"2026-11-29T16:57:21.459123341Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/flyitalyadsb.com","Output":"=== RUN   TestProviderEndpointAndCredentials/flyitalyadsb.com\n"}
+{"Time":"2026-11-29T16:57:21.459395373Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/flyitalyadsb.com","Output":"--- PASS: TestProviderEndpointAndCredentials/flyitalyadsb.com (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.459398858Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/flyitalyadsb.com","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.459401091Z","Action":"run","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/airplanes.live"}
+{"Time":"2026-11-29T16:57:21.459402554Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/airplanes.live","Output":"=== RUN   TestProviderEndpointAndCredentials/airplanes.live\n"}
+{"Time":"2026-11-29T16:57:21.459686914Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/airplanes.live","Output":"--- PASS: TestProviderEndpointAndCredentials/airplanes.live (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.459689898Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials/airplanes.live","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.4596977Z","Action":"output","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials","Output":"--- PASS: TestProviderEndpointAndCredentials (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.459699773Z","Action":"pass","Package":"overhead/internal/core","Test":"TestProviderEndpointAndCredentials","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.459702286Z","Action":"run","Package":"overhead/internal/core","Test":"TestBudgetRateAndSerialization"}
+{"Time":"2026-11-29T16:57:21.459703849Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetRateAndSerialization","Output":"=== RUN   TestBudgetRateAndSerialization\n"}
+{"Time":"2026-11-29T16:57:21.459761915Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetRateAndSerialization","Output":"--- PASS: TestBudgetRateAndSerialization (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.459763908Z","Action":"pass","Package":"overhead/internal/core","Test":"TestBudgetRateAndSerialization","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.459775905Z","Action":"run","Package":"overhead/internal/core","Test":"TestBudgetHardLimits"}
+{"Time":"2026-11-29T16:57:21.459777718Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetHardLimits","Output":"=== RUN   TestBudgetHardLimits\n"}
+{"Time":"2026-11-29T16:57:21.459789095Z","Action":"run","Package":"overhead/internal/core","Test":"TestBudgetHardLimits/adsb.lol"}
+{"Time":"2026-11-29T16:57:21.459840971Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetHardLimits/adsb.lol","Output":"=== RUN   TestBudgetHardLimits/adsb.lol\n"}
+{"Time":"2026-11-29T16:57:21.459843725Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetHardLimits/adsb.lol","Output":"--- PASS: TestBudgetHardLimits/adsb.lol (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.459846259Z","Action":"pass","Package":"overhead/internal/core","Test":"TestBudgetHardLimits/adsb.lol","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.459848012Z","Action":"run","Package":"overhead/internal/core","Test":"TestBudgetHardLimits/flyitalyadsb.com"}
+{"Time":"2026-11-29T16:57:21.459849424Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetHardLimits/flyitalyadsb.com","Output":"=== RUN   TestBudgetHardLimits/flyitalyadsb.com\n"}
+{"Time":"2026-11-29T16:57:21.459851397Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetHardLimits/flyitalyadsb.com","Output":"--- PASS: TestBudgetHardLimits/flyitalyadsb.com (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.459855393Z","Action":"pass","Package":"overhead/internal/core","Test":"TestBudgetHardLimits/flyitalyadsb.com","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.459857265Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetHardLimits","Output":"--- PASS: TestBudgetHardLimits (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.459862413Z","Action":"pass","Package":"overhead/internal/core","Test":"TestBudgetHardLimits","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.459864066Z","Action":"run","Package":"overhead/internal/core","Test":"TestBudgetLongRunAndFixed"}
+{"Time":"2026-11-29T16:57:21.459865418Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetLongRunAndFixed","Output":"=== RUN   TestBudgetLongRunAndFixed\n"}
+{"Time":"2026-11-29T16:57:21.48329034Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetLongRunAndFixed","Output":"--- PASS: TestBudgetLongRunAndFixed (0.02s)\n"}
+{"Time":"2026-11-29T16:57:21.48331048Z","Action":"pass","Package":"overhead/internal/core","Test":"TestBudgetLongRunAndFixed","Elapsed":0.02}
+{"Time":"2026-11-29T16:57:21.483314395Z","Action":"run","Package":"overhead/internal/core","Test":"TestBudgetChangingPlan"}
+{"Time":"2026-11-29T16:57:21.483316559Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetChangingPlan","Output":"=== RUN   TestBudgetChangingPlan\n"}
+{"Time":"2026-11-29T16:57:21.483326433Z","Action":"output","Package":"overhead/internal/core","Test":"TestBudgetChangingPlan","Output":"--- PASS: TestBudgetChangingPlan (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483329508Z","Action":"pass","Package":"overhead/internal/core","Test":"TestBudgetChangingPlan","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.48333135Z","Action":"run","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule"}
+{"Time":"2026-11-29T16:57:21.483333073Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule","Output":"=== RUN   TestSearchRadiusAndSchedule\n"}
+{"Time":"2026-11-29T16:57:21.483334775Z","Action":"run","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/quiet"}
+{"Time":"2026-11-29T16:57:21.483336208Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/quiet","Output":"=== RUN   TestSearchRadiusAndSchedule/quiet\n"}
+{"Time":"2026-11-29T16:57:21.483343629Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/quiet","Output":"--- PASS: TestSearchRadiusAndSchedule/quiet (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483345872Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/quiet","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483348105Z","Action":"run","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/inbound"}
+{"Time":"2026-11-29T16:57:21.483349637Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/inbound","Output":"=== RUN   TestSearchRadiusAndSchedule/inbound\n"}
+{"Time":"2026-11-29T16:57:21.48335166Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/inbound","Output":"--- PASS: TestSearchRadiusAndSchedule/inbound (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483353753Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/inbound","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483355306Z","Action":"run","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/outbound"}
+{"Time":"2026-11-29T16:57:21.483356908Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/outbound","Output":"=== RUN   TestSearchRadiusAndSchedule/outbound\n"}
+{"Time":"2026-11-29T16:57:21.4833719Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/outbound","Output":"--- PASS: TestSearchRadiusAndSchedule/outbound (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483373963Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/outbound","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483379021Z","Action":"run","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/inside"}
+{"Time":"2026-11-29T16:57:21.483380773Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/inside","Output":"=== RUN   TestSearchRadiusAndSchedule/inside\n"}
+{"Time":"2026-11-29T16:57:21.483387894Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/inside","Output":"--- PASS: TestSearchRadiusAndSchedule/inside (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483390117Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/inside","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.48339194Z","Action":"run","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/invalid"}
+{"Time":"2026-11-29T16:57:21.483393452Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/invalid","Output":"=== RUN   TestSearchRadiusAndSchedule/invalid\n"}
+{"Time":"2026-11-29T16:57:21.483395385Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/invalid","Output":"--- PASS: TestSearchRadiusAndSchedule/invalid (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483397268Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/invalid","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.48339888Z","Action":"run","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/passing_far"}
+{"Time":"2026-11-29T16:57:21.483400452Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/passing_far","Output":"=== RUN   TestSearchRadiusAndSchedule/passing_far\n"}
+{"Time":"2026-11-29T16:57:21.483402936Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/passing_far","Output":"--- PASS: TestSearchRadiusAndSchedule/passing_far (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483404909Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule/passing_far","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483406822Z","Action":"output","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule","Output":"--- PASS: TestSearchRadiusAndSchedule (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483408394Z","Action":"pass","Package":"overhead/internal/core","Test":"TestSearchRadiusAndSchedule","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483409916Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges"}
+{"Time":"2026-11-29T16:57:21.483411278Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges","Output":"=== RUN   TestRetrospectiveCrossingEdges\n"}
+{"Time":"2026-11-29T16:57:21.483412871Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/straight"}
+{"Time":"2026-11-29T16:57:21.483414603Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/straight","Output":"=== RUN   TestRetrospectiveCrossingEdges/straight\n"}
+{"Time":"2026-11-29T16:57:21.483417057Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/straight","Output":"--- PASS: TestRetrospectiveCrossingEdges/straight (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483419Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/straight","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483420702Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/tangent"}
+{"Time":"2026-11-29T16:57:21.483422235Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/tangent","Output":"=== RUN   TestRetrospectiveCrossingEdges/tangent\n"}
+{"Time":"2026-11-29T16:57:21.483424127Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/tangent","Output":"--- PASS: TestRetrospectiveCrossingEdges/tangent (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.48342587Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/tangent","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483429295Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/miss"}
+{"Time":"2026-11-29T16:57:21.483430677Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/miss","Output":"=== RUN   TestRetrospectiveCrossingEdges/miss\n"}
+{"Time":"2026-11-29T16:57:21.483434393Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/miss","Output":"--- PASS: TestRetrospectiveCrossingEdges/miss (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483436145Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/miss","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483437708Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/turn"}
+{"Time":"2026-11-29T16:57:21.4834393Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/turn","Output":"=== RUN   TestRetrospectiveCrossingEdges/turn\n"}
+{"Time":"2026-11-29T16:57:21.483441653Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/turn","Output":"--- PASS: TestRetrospectiveCrossingEdges/turn (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483443356Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/turn","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483445108Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/implausible_speed"}
+{"Time":"2026-11-29T16:57:21.483446491Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/implausible_speed","Output":"=== RUN   TestRetrospectiveCrossingEdges/implausible_speed\n"}
+{"Time":"2026-11-29T16:57:21.483449555Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/implausible_speed","Output":"--- PASS: TestRetrospectiveCrossingEdges/implausible_speed (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483452339Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/implausible_speed","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483456625Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/stale"}
+{"Time":"2026-11-29T16:57:21.483458138Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/stale","Output":"=== RUN   TestRetrospectiveCrossingEdges/stale\n"}
+{"Time":"2026-11-29T16:57:21.483488793Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/stale","Output":"--- PASS: TestRetrospectiveCrossingEdges/stale (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483491737Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/stale","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.4834936Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/missing_track"}
+{"Time":"2026-11-29T16:57:21.483494992Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/missing_track","Output":"=== RUN   TestRetrospectiveCrossingEdges/missing_track\n"}
+{"Time":"2026-11-29T16:57:21.483497115Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/missing_track","Output":"--- PASS: TestRetrospectiveCrossingEdges/missing_track (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483499058Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/missing_track","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483504847Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/long_gap"}
+{"Time":"2026-11-29T16:57:21.483506389Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/long_gap","Output":"=== RUN   TestRetrospectiveCrossingEdges/long_gap\n"}
+{"Time":"2026-11-29T16:57:21.483509093Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/long_gap","Output":"--- PASS: TestRetrospectiveCrossingEdges/long_gap (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483510896Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/long_gap","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483512428Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/rollback"}
+{"Time":"2026-11-29T16:57:21.483515492Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/rollback","Output":"=== RUN   TestRetrospectiveCrossingEdges/rollback\n"}
+{"Time":"2026-11-29T16:57:21.483517596Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/rollback","Output":"--- PASS: TestRetrospectiveCrossingEdges/rollback (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483519238Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/rollback","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.48352087Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/ground"}
+{"Time":"2026-11-29T16:57:21.483523675Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/ground","Output":"=== RUN   TestRetrospectiveCrossingEdges/ground\n"}
+{"Time":"2026-11-29T16:57:21.483526068Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/ground","Output":"--- PASS: TestRetrospectiveCrossingEdges/ground (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483527831Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/ground","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483529533Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/unknown_altitude"}
+{"Time":"2026-11-29T16:57:21.483530865Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/unknown_altitude","Output":"=== RUN   TestRetrospectiveCrossingEdges/unknown_altitude\n"}
+{"Time":"2026-11-29T16:57:21.483532818Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/unknown_altitude","Output":"--- PASS: TestRetrospectiveCrossingEdges/unknown_altitude (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483534641Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/unknown_altitude","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483536283Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/mixed_alt_basis"}
+{"Time":"2026-11-29T16:57:21.483537595Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/mixed_alt_basis","Output":"=== RUN   TestRetrospectiveCrossingEdges/mixed_alt_basis\n"}
+{"Time":"2026-11-29T16:57:21.483539618Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/mixed_alt_basis","Output":"--- PASS: TestRetrospectiveCrossingEdges/mixed_alt_basis (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483541431Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/mixed_alt_basis","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483544045Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/altitude_outside"}
+{"Time":"2026-11-29T16:57:21.483545427Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/altitude_outside","Output":"=== RUN   TestRetrospectiveCrossingEdges/altitude_outside\n"}
+{"Time":"2026-11-29T16:57:21.48354734Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/altitude_outside","Output":"--- PASS: TestRetrospectiveCrossingEdges/altitude_outside (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483549162Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/altitude_outside","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483550935Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/vertical_jump"}
+{"Time":"2026-11-29T16:57:21.483552237Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/vertical_jump","Output":"=== RUN   TestRetrospectiveCrossingEdges/vertical_jump\n"}
+{"Time":"2026-11-29T16:57:21.483557084Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/vertical_jump","Output":"--- PASS: TestRetrospectiveCrossingEdges/vertical_jump (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483561891Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/vertical_jump","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483563734Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/inside_endpoint"}
+{"Time":"2026-11-29T16:57:21.483565236Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/inside_endpoint","Output":"=== RUN   TestRetrospectiveCrossingEdges/inside_endpoint\n"}
+{"Time":"2026-11-29T16:57:21.483567209Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/inside_endpoint","Output":"--- PASS: TestRetrospectiveCrossingEdges/inside_endpoint (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483569152Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/inside_endpoint","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483571415Z","Action":"run","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/stationary"}
+{"Time":"2026-11-29T16:57:21.483572887Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/stationary","Output":"=== RUN   TestRetrospectiveCrossingEdges/stationary\n"}
+{"Time":"2026-11-29T16:57:21.48357486Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/stationary","Output":"--- PASS: TestRetrospectiveCrossingEdges/stationary (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483576963Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges/stationary","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483593247Z","Action":"output","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges","Output":"--- PASS: TestRetrospectiveCrossingEdges (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483595781Z","Action":"pass","Package":"overhead/internal/core","Test":"TestRetrospectiveCrossingEdges","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483607839Z","Action":"run","Package":"overhead/internal/core","Test":"TestTrackerInferredAndObservedDedup"}
+{"Time":"2026-11-29T16:57:21.483609501Z","Action":"output","Package":"overhead/internal/core","Test":"TestTrackerInferredAndObservedDedup","Output":"=== RUN   TestTrackerInferredAndObservedDedup\n"}
+{"Time":"2026-11-29T16:57:21.483702359Z","Action":"output","Package":"overhead/internal/core","Test":"TestTrackerInferredAndObservedDedup","Output":"--- PASS: TestTrackerInferredAndObservedDedup (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483704962Z","Action":"pass","Package":"overhead/internal/core","Test":"TestTrackerInferredAndObservedDedup","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483706985Z","Action":"run","Package":"overhead/internal/core","Test":"TestObservedTakesPrecedence"}
+{"Time":"2026-11-29T16:57:21.483708958Z","Action":"output","Package":"overhead/internal/core","Test":"TestObservedTakesPrecedence","Output":"=== RUN   TestObservedTakesPrecedence\n"}
+{"Time":"2026-11-29T16:57:21.483743229Z","Action":"output","Package":"overhead/internal/core","Test":"TestObservedTakesPrecedence","Output":"--- PASS: TestObservedTakesPrecedence (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483745903Z","Action":"pass","Package":"overhead/internal/core","Test":"TestObservedTakesPrecedence","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483747736Z","Action":"run","Package":"overhead/internal/core","Test":"TestAntimeridianCrossing"}
+{"Time":"2026-11-29T16:57:21.483749208Z","Action":"output","Package":"overhead/internal/core","Test":"TestAntimeridianCrossing","Output":"=== RUN   TestAntimeridianCrossing\n"}
+{"Time":"2026-11-29T16:57:21.483763088Z","Action":"output","Package":"overhead/internal/core","Test":"TestAntimeridianCrossing","Output":"--- PASS: TestAntimeridianCrossing (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.483765422Z","Action":"pass","Package":"overhead/internal/core","Test":"TestAntimeridianCrossing","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.483769478Z","Action":"run","Package":"overhead/internal/core","Test":"TestLongProviderRetryAfter"}
+{"Time":"2026-11-29T16:57:21.48377103Z","Action":"output","Package":"overhead/internal/core","Test":"TestLongProviderRetryAfter","Output":"=== RUN   TestLongProviderRetryAfter\n"}
+{"Time":"2026-11-29T16:57:21.484332329Z","Action":"output","Package":"overhead/internal/core","Test":"TestLongProviderRetryAfter","Output":"--- PASS: TestLongProviderRetryAfter (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.48433924Z","Action":"pass","Package":"overhead/internal/core","Test":"TestLongProviderRetryAfter","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484341473Z","Action":"run","Package":"overhead/internal/core","Test":"TestFreshestOutsideSuppressesStaleInside"}
+{"Time":"2026-11-29T16:57:21.484343045Z","Action":"output","Package":"overhead/internal/core","Test":"TestFreshestOutsideSuppressesStaleInside","Output":"=== RUN   TestFreshestOutsideSuppressesStaleInside\n"}
+{"Time":"2026-11-29T16:57:21.484345709Z","Action":"output","Package":"overhead/internal/core","Test":"TestFreshestOutsideSuppressesStaleInside","Output":"--- PASS: TestFreshestOutsideSuppressesStaleInside (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484356034Z","Action":"pass","Package":"overhead/internal/core","Test":"TestFreshestOutsideSuppressesStaleInside","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484357907Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzIdentity"}
+{"Time":"2026-11-29T16:57:21.48435969Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity","Output":"=== RUN   FuzzIdentity\n"}
+{"Time":"2026-11-29T16:57:21.484377236Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#0"}
+{"Time":"2026-11-29T16:57:21.484378878Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#0","Output":"=== RUN   FuzzIdentity/seed#0\n"}
+{"Time":"2026-11-29T16:57:21.484417205Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#0","Output":"--- PASS: FuzzIdentity/seed#0 (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484419498Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#0","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484421661Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#1"}
+{"Time":"2026-11-29T16:57:21.484423284Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#1","Output":"=== RUN   FuzzIdentity/seed#1\n"}
+{"Time":"2026-11-29T16:57:21.484434931Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#1","Output":"--- PASS: FuzzIdentity/seed#1 (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484437345Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#1","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484439458Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#2"}
+{"Time":"2026-11-29T16:57:21.48444084Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#2","Output":"=== RUN   FuzzIdentity/seed#2\n"}
+{"Time":"2026-11-29T16:57:21.484457975Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#2","Output":"--- PASS: FuzzIdentity/seed#2 (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484460288Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#2","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484462221Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#3"}
+{"Time":"2026-11-29T16:57:21.484463503Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#3","Output":"=== RUN   FuzzIdentity/seed#3\n"}
+{"Time":"2026-11-29T16:57:21.484477203Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#3","Output":"--- PASS: FuzzIdentity/seed#3 (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484479457Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#3","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.4844817Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#4"}
+{"Time":"2026-11-29T16:57:21.484485606Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#4","Output":"=== RUN   FuzzIdentity/seed#4\n"}
+{"Time":"2026-11-29T16:57:21.484497834Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#4","Output":"--- PASS: FuzzIdentity/seed#4 (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484499927Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#4","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.48450892Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#5"}
+{"Time":"2026-11-29T16:57:21.484510453Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#5","Output":"=== RUN   FuzzIdentity/seed#5\n"}
+{"Time":"2026-11-29T16:57:21.484513026Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#5","Output":"--- PASS: FuzzIdentity/seed#5 (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484524413Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzIdentity/seed#5","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484526737Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzIdentity","Output":"--- PASS: FuzzIdentity (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484530062Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzIdentity","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484532105Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzDistance"}
+{"Time":"2026-11-29T16:57:21.484533497Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzDistance","Output":"=== RUN   FuzzDistance\n"}
+{"Time":"2026-11-29T16:57:21.484547507Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzDistance/seed#0"}
+{"Time":"2026-11-29T16:57:21.48454915Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzDistance/seed#0","Output":"=== RUN   FuzzDistance/seed#0\n"}
+{"Time":"2026-11-29T16:57:21.484564863Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzDistance/seed#0","Output":"--- PASS: FuzzDistance/seed#0 (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484567257Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzDistance/seed#0","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484577502Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzDistance/seed#1"}
+{"Time":"2026-11-29T16:57:21.484579244Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzDistance/seed#1","Output":"=== RUN   FuzzDistance/seed#1\n"}
+{"Time":"2026-11-29T16:57:21.4845901Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzDistance/seed#1","Output":"--- PASS: FuzzDistance/seed#1 (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484592183Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzDistance/seed#1","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484594567Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzDistance","Output":"--- PASS: FuzzDistance (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.48459672Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzDistance","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484598783Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzCrossing"}
+{"Time":"2026-11-29T16:57:21.484600105Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzCrossing","Output":"=== RUN   FuzzCrossing\n"}
+{"Time":"2026-11-29T16:57:21.484612043Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzCrossing/seed#0"}
+{"Time":"2026-11-29T16:57:21.484613665Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzCrossing/seed#0","Output":"=== RUN   FuzzCrossing/seed#0\n"}
+{"Time":"2026-11-29T16:57:21.484639874Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzCrossing/seed#0","Output":"--- PASS: FuzzCrossing/seed#0 (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484641586Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzCrossing/seed#0","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484643399Z","Action":"run","Package":"overhead/internal/core","Test":"FuzzCrossing/seed#1"}
+{"Time":"2026-11-29T16:57:21.484646554Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzCrossing/seed#1","Output":"=== RUN   FuzzCrossing/seed#1\n"}
+{"Time":"2026-11-29T16:57:21.484661646Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzCrossing/seed#1","Output":"--- PASS: FuzzCrossing/seed#1 (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484663769Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzCrossing/seed#1","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484665802Z","Action":"output","Package":"overhead/internal/core","Test":"FuzzCrossing","Output":"--- PASS: FuzzCrossing (0.00s)\n"}
+{"Time":"2026-11-29T16:57:21.484667645Z","Action":"pass","Package":"overhead/internal/core","Test":"FuzzCrossing","Elapsed":0}
+{"Time":"2026-11-29T16:57:21.484669998Z","Action":"output","Package":"overhead/internal/core","Output":"PASS\n"}
+{"Time":"2026-11-29T16:57:21.486493698Z","Action":"output","Package":"overhead/internal/core","Output":"ok  \toverhead/internal/core\t0.129s\n"}
+{"Time":"2026-11-29T16:57:21.486507939Z","Action":"pass","Package":"overhead/internal/core","Elapsed":0.129}

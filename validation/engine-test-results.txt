@@ -1,0 +1,3 @@
+ok  	overhead/cmd/worker	1.033s	coverage: 69.0% of statements
+ok  	overhead/internal/core	2.841s	coverage: 89.9% of statements
+PASS: go vet ./...

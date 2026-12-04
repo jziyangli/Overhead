@@ -1,0 +1,5 @@
+=== RUN   TestSyntheticAirspaceReplay
+    simulation_test.go:83: fixed={polls:480 confirmed:21 estimated:0 falsePos:0 actual:153}; fixed+interpolation={polls:480 confirmed:21 estimated:118 falsePos:0 actual:153}; adaptive+interpolation={polls:401 confirmed:144 estimated:8 falsePos:0 actual:153}
+--- PASS: TestSyntheticAirspaceReplay (0.02s)
+PASS
+ok  	overhead/internal/core	0.026s

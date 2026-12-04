@@ -1,0 +1,4 @@
+PASS: real subprocess emits a UTF-8 persisted encounter during rate-limit cooldown
+PASS: interrupted delivery replays the identical ID and ACK persists removal
+PASS: acknowledged encounter is not replayed after restart
+PASS: corrupt journal stops monitoring without overwriting original data

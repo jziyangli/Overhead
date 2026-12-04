@@ -1,0 +1,6 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/2 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 2/2 completed, now fuzzing with 2 workers
+fuzz: elapsed: 3s, execs: 53414 (17802/sec), new interesting: 42 (total: 44)
+fuzz: elapsed: 4s, execs: 71825 (17238/sec), new interesting: 42 (total: 44)
+PASS
+ok  	overhead/internal/core	4.077s

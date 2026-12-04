@@ -1,0 +1,7 @@
+day,center,original_reference,baseline_matched,warm_matched_original,gained,lost,gained_in_first_6_min,additional_opening_only_hits,warm_false_positive,warm_duplicates,warm_requests
+2025-04-01,Sammamish,2,1,1,0,0,0,0,0,0,64
+2025-04-01,Klahanie Park,2,0,0,0,0,0,0,0,0,62
+2025-05-01,Sammamish,18,14,14,0,0,0,0,0,0,76
+2025-05-01,Klahanie Park,14,7,7,1,1,1,0,0,0,68
+2025-06-01,Sammamish,13,5,3,0,2,0,1,0,0,72
+2025-06-01,Klahanie Park,17,8,10,2,0,2,0,0,0,71

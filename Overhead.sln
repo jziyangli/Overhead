@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Overhead", "app\Overhead.csproj", "{FFFA0C2F-B826-4B09-BAF7-26C94DE3F97E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Overhead.Tests", "tests\Overhead.Tests\Overhead.Tests.csproj", "{AB35B5D9-FCCB-4BCC-88F8-32B09FAE9DE6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FFFA0C2F-B826-4B09-BAF7-26C94DE3F97E}.Debug|x64.ActiveCfg = Debug|x64
+		{FFFA0C2F-B826-4B09-BAF7-26C94DE3F97E}.Debug|x64.Build.0 = Debug|x64
+		{AB35B5D9-FCCB-4BCC-88F8-32B09FAE9DE6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{AB35B5D9-FCCB-4BCC-88F8-32B09FAE9DE6}.Debug|x64.Build.0 = Debug|Any CPU
+		{FFFA0C2F-B826-4B09-BAF7-26C94DE3F97E}.Release|x64.ActiveCfg = Release|x64
+		{FFFA0C2F-B826-4B09-BAF7-26C94DE3F97E}.Release|x64.Build.0 = Release|x64
+		{AB35B5D9-FCCB-4BCC-88F8-32B09FAE9DE6}.Release|x64.ActiveCfg = Release|Any CPU
+		{AB35B5D9-FCCB-4BCC-88F8-32B09FAE9DE6}.Release|x64.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

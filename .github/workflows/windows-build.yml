@@ -1,0 +1,65 @@
+name: Build Windows MSI
+on: [workflow_dispatch, push]
+jobs:
+  linux-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - run: go test -race -cover ./... && go vet ./...
+        working-directory: engine
+  build:
+    needs: linux-engine
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Test and build engine
+        shell: pwsh
+        working-directory: engine
+        run: |
+          go vet ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test -cover ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go build -trimpath -ldflags '-s -w' -o ../app/Overhead.Engine.exe ./cmd/worker
+          exit $LASTEXITCODE
+      - name: Worker executable smoke test
+        shell: pwsh
+        run: python validation/process_smoke.py app/Overhead.Engine.exe
+      - name: Test .NET domain logic
+        shell: pwsh
+        run: dotnet test tests/Overhead.Tests/Overhead.Tests.csproj --configuration Release --logger "trx;LogFileName=domain-tests.trx"
+      - name: Build WinUI app
+        shell: powershell
+        run: .\Build.ps1
+      - name: Build MSI
+        shell: powershell
+        run: .\Build-MSI.ps1 -SkipAppBuild
+      - name: Verify Windows Installer payload
+        shell: powershell
+        run: .\validation\validate-msi.ps1 -Package msi\Overhead-2.2.2-x64.msi -Published dist
+      - name: Install and uninstall in the disposable runner profile
+        shell: powershell
+        run: .\validation\msi-lifecycle.ps1 -Package msi\Overhead-2.2.2-x64.msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Overhead-Windows11-MSI-x64
+          path: msi/Overhead-2.2.2-x64.msi
+          if-no-files-found: error
+      - name: Upload .NET test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-domain-test-results
+          path: tests/Overhead.Tests/TestResults/*.trx
+          if-no-files-found: warn

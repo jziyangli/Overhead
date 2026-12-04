@@ -1,0 +1,38 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Overhead" Manufacturer="Overhead" Version="2.2.5" UpgradeCode="{00C3F6B3-F9DF-4B75-A9DC-B348EFEB1D7B}" Scope="perUser" InstallerVersion="500">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Overhead is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="OVERHEADSTARTUP" Secure="yes">
+      <RegistrySearch Id="ExistingOverheadStartup" Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="Overhead" Type="raw" />
+    </Property>
+    <Icon Id="AppIcon" SourceFile="!(bindpath.Payload)\Overhead.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="LocalPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Overhead" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppMenu" Name="Overhead">
+        <Component Id="StartMenu" Guid="{1E623501-E7EA-42A4-B290-BB51CEED5C4C}">
+          <Shortcut Id="StartApp" Name="Overhead" Target="[INSTALLFOLDER]Overhead.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+          <RemoveFolder Id="RemoveMenu" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\Overhead\Installer" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="Startup" Guid="{9AEEDAB3-6C4F-4B69-AC00-02F9B5301D99}" Condition="OVERHEADSTARTUP OR (NOT Installed AND NOT WIX_UPGRADE_DETECTED)">
+        <RegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="Overhead" Type="string" Value="&quot;[INSTALLFOLDER]Overhead.exe&quot; --background" />
+        <RegistryValue Root="HKCU" Key="Software\Overhead\Installer" Name="Startup" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+    <Feature Id="Main" Title="Overhead" Level="1">
+      <ComponentGroupRef Id="PayloadFiles" />
+      <ComponentRef Id="StartMenu" />
+      <ComponentRef Id="Startup" />
+    </Feature>
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="installer\License.rtf" />
+  </Package>
+</Wix>
