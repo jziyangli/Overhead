@@ -64,7 +64,7 @@ $output = Join-Path $PSScriptRoot 'msi'
 New-Item -ItemType Directory -Force $output | Out-Null
 $generated = Join-Path $output 'Payload.wxs'
 $xml.Save($generated)
-$msi = Join-Path $output 'Overhead-2.2.5-x64.msi'
+$msi = Join-Path $output 'Overhead-2.2.6-x64.msi'
 & $wix build -arch x64 -ext WixToolset.UI.wixext -bindpath "Payload=$dist" installer\Overhead.wxs $generated -o $msi
 if ($LASTEXITCODE -ne 0 -or !(Test-Path $msi)) { throw 'MSI build failed.' }
 Write-Host "MSI created: $msi"

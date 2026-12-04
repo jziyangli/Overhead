@@ -13,12 +13,12 @@ jobs:
         working-directory: engine
   build:
     needs: linux-engine
-    runs-on: windows-2025
+    runs-on: windows-2025-vs2026
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
       - uses: actions/setup-go@v5
         with:
           go-version: '1.23.x'
@@ -44,17 +44,21 @@ jobs:
         run: .\Build.ps1
       - name: Build MSI
         shell: powershell
-        run: .\Build-MSI.ps1 -SkipAppBuild
+        run: |
+          .\Build-MSI.ps1 -SkipAppBuild
+          $packages = @(Get-ChildItem msi -File -Filter 'Overhead-*-x64.msi')
+          if ($packages.Count -ne 1) { throw 'Expected one x64 installer' }
+          "OVERHEAD_MSI=msi/$($packages[0].Name)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Verify Windows Installer payload
         shell: powershell
-        run: .\validation\validate-msi.ps1 -Package msi\Overhead-2.2.2-x64.msi -Published dist
+        run: .\validation\validate-msi.ps1 -Package $env:OVERHEAD_MSI -Published dist
       - name: Install and uninstall in the disposable runner profile
         shell: powershell
-        run: .\validation\msi-lifecycle.ps1 -Package msi\Overhead-2.2.2-x64.msi
+        run: .\validation\msi-lifecycle.ps1 -Package $env:OVERHEAD_MSI
       - uses: actions/upload-artifact@v4
         with:
           name: Overhead-Windows11-MSI-x64
-          path: msi/Overhead-2.2.2-x64.msi
+          path: ${{ env.OVERHEAD_MSI }}
           if-no-files-found: error
       - name: Upload .NET test results
         if: always()

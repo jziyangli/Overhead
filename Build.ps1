@@ -3,9 +3,9 @@ $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'Windows 11 x64 is required.' }
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
-if (!(Test-Path $vswhere)) { throw 'Install Visual Studio 2022 (or later) with the WinUI application development workload and .NET 8 SDK, then rerun.' }
-$msbuild = & $vswhere -latest -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\Current\Bin\amd64\MSBuild.exe' | Select-Object -First 1
-if (!$msbuild) { throw 'MSBuild not found. Install the WinUI development workload in Visual Studio.' }
+if (!(Test-Path $vswhere)) { throw 'Install Visual Studio 2026 (18.0 or later) with the WinUI application development workload and .NET 10 SDK, then rerun.' }
+$msbuild = & $vswhere -latest -version '[18.0,)' -products '*' -requires Microsoft.Component.MSBuild -find 'MSBuild\Current\Bin\amd64\MSBuild.exe' | Select-Object -First 1
+if (!$msbuild) { throw 'Install Visual Studio 2026 (18.0 or later) with MSBuild and the WinUI workload.' }
 $go = (Get-Command go -ErrorAction SilentlyContinue).Source
 if (!$go) { $go = Join-Path $PSScriptRoot '.build-tools\go\bin\go.exe' }
 if (!(Test-Path $go)) { throw 'Install Go 1.23 or later to build the Windows monitoring worker.' }

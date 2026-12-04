@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package Name="Overhead" Manufacturer="Overhead" Version="2.2.5" UpgradeCode="{00C3F6B3-F9DF-4B75-A9DC-B348EFEB1D7B}" Scope="perUser" InstallerVersion="500">
+  <Package Name="Overhead" Manufacturer="Overhead" Version="2.2.6" UpgradeCode="{00C3F6B3-F9DF-4B75-A9DC-B348EFEB1D7B}" Scope="perUser" InstallerVersion="500">
     <MajorUpgrade DowngradeErrorMessage="A newer version of Overhead is already installed." />
     <MediaTemplate EmbedCab="yes" />
     <Property Id="OVERHEADSTARTUP" Secure="yes">

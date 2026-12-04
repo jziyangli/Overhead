@@ -22,6 +22,6 @@ if(Test-Path $config) {try {$saved=Get-Content $config -Raw | ConvertFrom-Json; 
 if($startup){Set-ItemProperty $run Overhead ('"'+$app+'" --background')} else {Remove-ItemProperty $run Overhead -ErrorAction SilentlyContinue}
 $uninstall='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Overhead'; New-Item $uninstall -Force | Out-Null
 $uninstallCmd='powershell.exe -NoProfile -ExecutionPolicy Bypass -File "'+(Join-Path $dir 'Uninstall.ps1')+'"'
-@{DisplayName='Overhead';DisplayVersion='2.2.5';Publisher='Overhead';DisplayIcon=$app;InstallLocation=$dir;UninstallString=$uninstallCmd;NoModify=1;NoRepair=1}.GetEnumerator() | ForEach-Object {Set-ItemProperty $uninstall $_.Key $_.Value}
+@{DisplayName='Overhead';DisplayVersion='2.2.6';Publisher='Overhead';DisplayIcon=$app;InstallLocation=$dir;UninstallString=$uninstallCmd;NoModify=1;NoRepair=1}.GetEnumerator() | ForEach-Object {Set-ItemProperty $uninstall $_.Key $_.Value}
 Remove-Item (Join-Path $dir 'OverheadSetup.exe') -ErrorAction SilentlyContinue
 Start-Process $app

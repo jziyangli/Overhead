@@ -1,12 +1,12 @@
 # Overhead for Windows 11
 
-Overhead runs in the system tray and sends native Windows notifications for aircraft within a configurable horizontal radius and altitude range. The x64 solution contains a C#/.NET 8 WinUI 3 frontend and a Go worker. The current unsigned Windows validation candidate is **2.2.5**.
+Overhead runs in the system tray and sends native Windows notifications for aircraft within a configurable horizontal radius and altitude range. The x64 solution contains a C#/.NET 10 WinUI 3 frontend and a Go worker. The current unsigned Windows validation candidate is **2.2.6**.
 
 ## Install and develop
 
 1. Back up `%APPDATA%\Overhead` and fully quit Overhead from its tray menu before upgrading. The folder can contain location, flight history and credentials from earlier versions.
-2. The Windows build produces `msi\Overhead-2.2.5-x64.msi`. The per-user installer targets `%LOCALAPPDATA%\Programs\Overhead`, creates a Start menu shortcut and enables sign-in startup on a fresh install. Review the recorded upgrade acceptance status before using a production profile.
-3. For development, install Visual Studio with MSBuild, WinUI and .NET desktop development, a Windows SDK, a .NET SDK capable of targeting .NET 8, and Go 1.23 or later. Restore the NuGet dependencies. WiX 5.0.2 and its matching UI extension are restored by the MSI script. Python 3 runs the worker smoke and historical data importer. Windows Go race tests need a compatible 64-bit C compiler on PATH.
+2. The Windows build produces `msi\Overhead-2.2.6-x64.msi`. The per-user installer targets `%LOCALAPPDATA%\Programs\Overhead`, creates a Start menu shortcut and enables sign-in startup on a fresh install. Review the recorded upgrade acceptance status before using a production profile.
+3. For development, install Visual Studio 2026 (18.0 or later) with MSBuild, WinUI and .NET desktop development, a Windows SDK, a .NET SDK capable of targeting .NET 10, and Go 1.23 or later. Restore the NuGet dependencies. WiX 5.0.2 and its matching UI extension are restored by the MSI script. Python 3 runs the worker smoke and historical data importer. Windows Go race tests need a compatible 64-bit C compiler on PATH.
 4. Open `Overhead.sln`, select Debug/x64 and start Overhead. Test Explorer runs the xUnit tests. Settings supports Windows device location, U.S. Census address search and manual coordinates. Sign-in controls are enabled for installed copies. Closing the main window keeps a configured app monitoring in the tray.
 5. After modifying Go source, run the worker build below before F5. The release packaging script rebuilds the worker from source automatically.
 
@@ -19,10 +19,10 @@ Set-Location ..
 python validation/process_smoke.py app/Overhead.Engine.exe
 dotnet test tests/Overhead.Tests/Overhead.Tests.csproj -c Release
 .\Build-MSI.cmd
-.\validation\validate-msi.ps1 -Package msi\Overhead-2.2.5-x64.msi -Published dist
+.\validation\validate-msi.ps1 -Package msi\Overhead-2.2.6-x64.msi -Published dist
 ```
 
-For a clean custom publish destination, pass a new directory to `Build-MSI.ps1 -PublishDirectory`. Keep the engine and frontend from the same build. The candidate was built with the local Go 1.23.12 compiler, Visual Studio 18 MSBuild, SDK 11.0.100 targeting .NET 8, Windows App SDK 1.8.260921001 and WiX 5.0.2.
+For a clean custom publish destination, pass a new directory to `Build-MSI.ps1 -PublishDirectory`. Keep the engine and frontend from the same build. The candidate was built with the local Go 1.23.12 compiler, Visual Studio 18 MSBuild, SDK 11.0.100 targeting .NET 10, Windows App SDK 1.8.260921001 and WiX 5.0.2.
 
 ## Monitoring and data
 
@@ -40,6 +40,8 @@ Without an account, Overhead evaluates runway and climb evidence from the live o
 This experimental option sends the aircraft hex and UTC date when a new direct detection lacks a departure. The worker discards the returned track after processing. For a previous UTC day within seven days, expand an eligible flight in Flight history and choose **Check departure with FlyItalyADSB** while monitoring. A matching overnight record updates that encounter without another notification. [Evidence rules, attribution and limitations](FLIGHT-DATA.md)
 
 ## Release notes and validation
+
+2.2.6 moves the app and tests to .NET 10. The x64 installer still bundles .NET and the Windows App SDK. No separate runtime installation is required. Settings and history formats are unchanged.
 
 2.2.5 fixes a startup crash in the 2.2.4 installer. Publish now includes the compiled application XAML and resource index. Installer validation checks for both files independently and launches the extracted Release app with `--verify-startup` to load Overview in isolation. Use the corrected installer for new installations and upgrades.
 

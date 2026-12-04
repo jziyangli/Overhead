@@ -1,5 +1,12 @@
 # Windows handover and release evidence
 
+## 2.2.6 .NET 10 migration, December 4, 2026
+
+* Visual Studio 2026 MSBuild built Debug and Release x64. Release `dotnet test tests/Overhead.Tests/Overhead.Tests.csproj -c Release --no-build --no-restore` passed 46/46. Go vet, ordinary and race tests passed across four packages. The rebuilt worker passed `python validation/process_smoke.py app/Overhead.Engine.exe`.
+* `validation/windows-smoke.ps1` against Debug x64 passed isolated background launch, credential migration, tray close, single-instance activation, repeated navigation, pause/resume persistence, worker and frontend crash recovery, lost acknowledgment replay and native notification submission. This used synthetic data. Visible banner delivery and live monitoring were not checked.
+* `Build-MSI.ps1 -PublishDirectory .build-tools\publish-2.2.6` bundled .NET 10.0.15. The unsigned MSI is 75,357,812 bytes, SHA-256 `6E36BC5838D931A2ED19E82F22EA1A315F2C6985DC1F2973C04F1A07C52FE554`. The 512 installed files total 230,722,464 bytes.
+* `validation/validate-msi.ps1` with the 2.2.5 previous package passed upgrade metadata checks, administrative extraction, all 512 SHA-256 comparisons and isolated Release Overview startup. Actual installation, upgrade, sign-in and uninstall still need a disposable profile. The updated GitHub workflow has not run remotely.
+
 ## 2.2.5 installed launch fix, December 3, 2026
 
 * Windows recorded an installed 2.2.4 crash in Microsoft.UI.Xaml.dll (0xc000027b). The Start menu shortcut targeted the correct executable with no arguments. All 505 published payload files matched the installation. The Visual Studio Release directory also contained `App.xbf` and `Overhead.pri`. The earlier hash comparison missed their omission because both the reference publish folder and MSI lacked them.
