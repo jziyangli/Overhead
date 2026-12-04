@@ -41,6 +41,8 @@ This experimental option sends the aircraft hex and UTC date when a new direct d
 
 ## Versioned Windows builds
 
+[Contributor and release guidelines](CONTRIBUTING.md) cover manual commits, pull requests, version selection and release approval.
+
 Use `main` for everyday development. Push tested changes to `origin/main` and check [Build Windows MSI](https://github.com/jziyangli/Overhead/actions/workflows/windows-build.yml?query=branch%3Amain) for the installer.
 
 Change `<Version>` in `app/Overhead.csproj` once per version. Use an increasing three-part number such as `2.2.7`. The app, installer and filenames use that value. Rebuild the app before packaging.

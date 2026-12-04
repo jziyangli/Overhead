@@ -1,5 +1,9 @@
 # Windows handover and release evidence
 
+## Shared release review, December 4, 2026
+
+`python validation/test_release_review.py -v` passed four local temporary-repository tests covering direct commits, mixed authors, Unicode, merges, squash merges, first-release history, numeric tag ordering, unpublished tags, reverts and divergent releases.
+
 ## Versioned installer workflow, December 4, 2026
 
 [GitHub Actions run 47374174709](https://github.com/jziyangli/Overhead/actions/runs/47374174709) passed on `dd0a06f`. Linux race tests and vet, Windows Go checks, process smoke, all 46 .NET tests, WinUI publish and WiX packaging succeeded. The disposable runner verified all 512 files, loaded Overview, installed and removed 2.2.6, checked the startup entry and preserved synthetic settings and history. An actual upgrade and sign-in remain untested. The branch run skipped draft creation as intended.

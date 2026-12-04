@@ -1,12 +1,35 @@
 name: Build Windows MSI
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: ['**']
     tags: ['v*']
 permissions:
   contents: read
 jobs:
+  release-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 validation/test_release_review.py
+      - name: Collect changes from all contributors
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false) | .tag_name' > published-tags.txt
+          python3 validation/release_review.py published-tags.txt > release-review.txt
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: release-review-${{ github.sha }}
+          path: release-review.txt
+          if-no-files-found: error
   linux-engine:
     runs-on: ubuntu-latest
     steps:
@@ -85,7 +108,7 @@ jobs:
           if-no-files-found: warn
   draft-release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: build
+    needs: [build, release-review]
     runs-on: ubuntu-latest
     permissions:
       contents: write
