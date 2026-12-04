@@ -2,6 +2,10 @@
 
 ## Versioned installer workflow, December 4, 2026
 
+[GitHub Actions run 47374174709](https://github.com/jziyangli/Overhead/actions/runs/47374174709) passed on `dd0a06f`. Linux race tests and vet, Windows Go checks, process smoke, all 46 .NET tests, WinUI publish and WiX packaging succeeded. The disposable runner verified all 512 files, loaded Overview, installed and removed 2.2.6, checked the startup entry and preserved synthetic settings and history. An actual upgrade and sign-in remain untested. The branch run skipped draft creation as intended.
+
+The hosted MSI SHA-256 was `3A47411CA79571E0FE36F4789AC6D7744608D2763B7ED4E00D545B6FE2E08726`. Use the checksum bundled with each build. The earlier local package below was built separately.
+
 Windows PowerShell passed `validation/version-tests.ps1`, including malformed versions, numeric limits and conflicting tags. Repackaging the 2.2.6 publish directory with `Build-MSI.ps1 -SkipAppBuild` produced a matching checksum file. The new MSI passed version comparison against the project and app, upgrade metadata checks against 2.2.5, all 512 extracted file comparisons and isolated Overview startup. Tag-triggered draft creation needs a real version tag.
 
 ## 2.2.6 .NET 10 migration, December 4, 2026
@@ -9,7 +13,7 @@ Windows PowerShell passed `validation/version-tests.ps1`, including malformed ve
 * Visual Studio 2026 MSBuild built Debug and Release x64. Release `dotnet test tests/Overhead.Tests/Overhead.Tests.csproj -c Release --no-build --no-restore` passed 46/46. Go vet, ordinary and race tests passed across four packages. The rebuilt worker passed `python validation/process_smoke.py app/Overhead.Engine.exe`.
 * `validation/windows-smoke.ps1` against Debug x64 passed isolated background launch, credential migration, tray close, single-instance activation, repeated navigation, pause/resume persistence, worker and frontend crash recovery, lost acknowledgment replay and native notification submission. This used synthetic data. Visible banner delivery and live monitoring were not checked.
 * `Build-MSI.ps1 -PublishDirectory .build-tools\publish-2.2.6` bundled .NET 10.0.15. The unsigned MSI is 75,357,812 bytes, SHA-256 `6E36BC5838D931A2ED19E82F22EA1A315F2C6985DC1F2973C04F1A07C52FE554`. The 512 installed files total 230,722,464 bytes.
-* `validation/validate-msi.ps1` with the 2.2.5 previous package passed upgrade metadata checks, administrative extraction, all 512 SHA-256 comparisons and isolated Release Overview startup. Actual installation, upgrade, sign-in and uninstall still need a disposable profile. The updated GitHub workflow has not run remotely.
+* `validation/validate-msi.ps1` with the 2.2.5 previous package passed upgrade metadata checks, administrative extraction, all 512 SHA-256 comparisons and isolated Release Overview startup. This local run did not install the MSI. See the later hosted lifecycle results above.
 
 ## 2.2.5 installed launch fix, December 3, 2026
 
