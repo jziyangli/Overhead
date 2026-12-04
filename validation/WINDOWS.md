@@ -1,5 +1,9 @@
 # Windows handover and release evidence
 
+## 2.2.7 first GitHub release candidate, December 4, 2026
+
+The local Windows build passed version tests and the worker subprocess smoke test. `Build-MSI.ps1 -PublishDirectory .build-tools\publish-2.2.7` produced an unsigned x64 package. The README checksum command matched. `validation/validate-msi.ps1` with the 2.2.6 previous package passed upgrade metadata checks, all 512 payload comparisons and isolated Release Overview startup. The four release review tests and local documentation link checks passed. The tag workflow separately checks an actual upgrade on a disposable runner. Interactive Windows sign-in, visible notification banners and live monitoring still need acceptance on this candidate.
+
 ## Shared release review, December 4, 2026
 
 `python validation/test_release_review.py -v` passed four local temporary-repository tests covering direct commits, mixed authors, Unicode, merges, squash merges, first-release history, numeric tag ordering, unpublished tags, reverts and divergent releases.

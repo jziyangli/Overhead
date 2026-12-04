@@ -8,9 +8,29 @@ Fetch before starting and before pushing. If someone else has advanced `main`, i
 
 Describe one change in each commit. Titles like `fix(engine): preserve encounters after resume` and `feat(history): filter flights by date` help with review. Plain-language messages are welcome. For squash merges, describe the combined change in the pull request title and summary.
 
+## Build on Windows
+
+1. For development, install Visual Studio 2026 (18.0 or later) with MSBuild, WinUI and .NET desktop development, a Windows SDK, a .NET SDK capable of targeting .NET 10, and Go 1.23 or later. Restore the NuGet dependencies. WiX 5.0.2 and its matching UI extension are restored by the MSI script. Python 3 runs the worker smoke and historical data importer. Windows Go race tests need a compatible 64-bit C compiler on PATH.
+2. Open `Overhead.sln`, select Debug/x64 and start Overhead. Test Explorer runs the xUnit tests. Settings supports Windows device location, U.S. Census address search and manual coordinates. Sign-in controls are enabled for installed copies. Closing the main window keeps a configured app monitoring in the tray.
+3. After modifying Go source, run the worker build below before F5. The release packaging script rebuilds the worker from source automatically.
+
+```powershell
+Set-Location engine
+go vet ./...
+go test -race -count=1 -cover ./...
+go build -trimpath -ldflags '-s -w' -o ../app/Overhead.Engine.exe ./cmd/worker
+Set-Location ..
+python validation/process_smoke.py app/Overhead.Engine.exe
+dotnet test tests/Overhead.Tests/Overhead.Tests.csproj -c Release
+.\Build-MSI.cmd
+.\validation\validate-msi.ps1 -Package msi\Overhead-2.2.7-x64.msi -Published dist
+```
+
+For a clean custom publish destination, pass a new directory to `Build-MSI.ps1 -PublishDirectory`. Keep the engine and frontend from the same build.
+
 ## Preparing a release
 
 1. Wait for the maintainer to request a release. Use a successful build of the intended `main` commit. Download its `release-review-<commit>` artifact from Actions. It includes every reachable commit since the highest published stable version and the net file changes. Before the first published release it includes all history and the file inventory. Draft releases and unpublished tags do not reset the comparison.
 2. Review the actual diff and merged pull requests, including direct pushes, manual commits and squash merges. Check ambiguous titles, reversions and breaking changes. Credit contributors in the notes. Avoid listing reverted features or counting both a merge and its commits as separate features.
 3. Choose the highest applicable change across all contributors. Use patch for fixes and compatible performance improvements, minor for compatible features and major for incompatible changes. Documentation or tests alone usually need no release. Check any version already changed by a contributor and avoid incrementing twice. Never reuse a distributed installer version for changed code.
-4. Update the app project version and user-facing release notes together. Verify the exact candidate on `main`. If new changes land, review them before including them. Push the matching version tag on the reviewed commit to build the draft. Complete Windows acceptance checks and obtain publication approval before publishing.
+4. Set `<Version>` in `app/Overhead.csproj` and add user-facing notes in `releases/<version>.md` for the draft. Verify the exact candidate on `main`. If new changes land, review them before including them. Push the matching version tag on the reviewed commit to build the draft. Complete Windows acceptance checks and obtain publication approval before publishing.

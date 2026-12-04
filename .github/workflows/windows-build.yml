@@ -54,6 +54,9 @@ jobs:
           .\validation\version-tests.ps1
           $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME }
           $version = .\installer\Get-Version.ps1 -Tag $tag
+          if ($tag -and !(Test-Path -LiteralPath "releases/$version.md" -PathType Leaf)) {
+            throw "Missing release notes for $version"
+          }
           "version=$version" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           "OVERHEAD_MSI=msi/Overhead-$version-x64.msi" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
       - uses: actions/setup-dotnet@v4
@@ -106,13 +109,55 @@ jobs:
           name: Windows-domain-test-results
           path: tests/Overhead.Tests/TestResults/*.trx
           if-no-files-found: warn
-  draft-release:
+  upgrade:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: [build, release-review]
+    runs-on: windows-2025-vs2026
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Overhead-${{ needs.build.outputs.version }}-x64
+          path: candidate
+      - name: Test upgrade from the previous installer on a clean runner
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if ($env:VERSION -eq '2.2.7') {
+            # The last development build predates published releases.
+            gh run download 47374174709 -n Overhead-2.2.6-x64 -D previous
+            if ($LASTEXITCODE) { throw 'Cannot download the 2.2.6 baseline' }
+            $old = 'previous/Overhead-2.2.6-x64.msi'
+            $hash = '3A47411CA79571E0FE36F4789AC6D7744608D2763B7ED4E00D545B6FE2E08726'
+          } else {
+            gh release download --pattern 'Overhead-*-x64.msi*' --dir previous
+            if ($LASTEXITCODE) { throw 'Cannot download the last published release' }
+            $files = @(Get-ChildItem previous -File -Filter '*.msi')
+            if ($files.Count -ne 1) { throw 'Expected one previous installer' }
+            $old = $files[0].FullName
+            $hash = ((Get-Content "$old.sha256" -Raw) -split '\s+')[0]
+          }
+          if ((Get-FileHash $old).Hash -ne $hash) { throw 'Previous installer checksum mismatch' }
+          $msi = "candidate/Overhead-$env:VERSION-x64.msi"
+          .\validation\msi-lifecycle.ps1 -Package $msi -PreviousPackage $old
+  draft-release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [build, upgrade]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: releases
       - uses: actions/download-artifact@v4
         with:
           name: Overhead-${{ needs.build.outputs.version }}-x64
@@ -125,4 +170,9 @@ jobs:
           sha256sum -c "$msi.sha256"
           gh release create "$GITHUB_REF_NAME" "$msi" "$msi.sha256" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "Overhead $VERSION" --notes "Unsigned Windows x64 installer. Verify the SHA-256 checksum before installation."
+            --title "Overhead $VERSION" --notes-file "releases/$VERSION.md"
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,assets,tagName,url > draft.json
+          jq -e --arg tag "$GITHUB_REF_NAME" --arg msi "$msi" \
+            '.isDraft and .tagName == $tag and ([.assets[] | select(.size > 0) | .name] | sort) == [$msi, ($msi + ".sha256")]' draft.json
+          jq -r .url draft.json
