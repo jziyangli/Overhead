@@ -1,5 +1,9 @@
 # Windows handover and release evidence
 
+## Versioned installer workflow, December 4, 2026
+
+Windows PowerShell passed `validation/version-tests.ps1`, including malformed versions, numeric limits and conflicting tags. Repackaging the 2.2.6 publish directory with `Build-MSI.ps1 -SkipAppBuild` produced a matching checksum file. The new MSI passed version comparison against the project and app, upgrade metadata checks against 2.2.5, all 512 extracted file comparisons and isolated Overview startup. Tag-triggered draft creation needs a real version tag.
+
 ## 2.2.6 .NET 10 migration, December 4, 2026
 
 * Visual Studio 2026 MSBuild built Debug and Release x64. Release `dotnet test tests/Overhead.Tests/Overhead.Tests.csproj -c Release --no-build --no-restore` passed 46/46. Go vet, ordinary and race tests passed across four packages. The rebuilt worker passed `python validation/process_smoke.py app/Overhead.Engine.exe`.

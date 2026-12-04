@@ -13,6 +13,8 @@ function Get-MsiProperty($db,$name){
 }
 $db=$installer.OpenDatabase($msi,0)
 $version=Get-MsiProperty $db 'ProductVersion'
+$expected = & "$PSScriptRoot\..\installer\Get-Version.ps1" -Published $pub
+if ($version -ne $expected) { throw "Expected MSI version $expected, found $version" }
 if((Get-MsiProperty $db 'ProductName') -ne 'Overhead'){throw 'Unexpected MSI product'}
 if($PreviousPackage){
     $old=$installer.OpenDatabase((Resolve-Path -LiteralPath $PreviousPackage).Path,0)

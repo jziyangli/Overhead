@@ -39,6 +39,14 @@ Without an account, Overhead evaluates runway and climb evidence from the live o
 
 This experimental option sends the aircraft hex and UTC date when a new direct detection lacks a departure. The worker discards the returned track after processing. For a previous UTC day within seven days, expand an eligible flight in Flight history and choose **Check departure with FlyItalyADSB** while monitoring. A matching overnight record updates that encounter without another notification. [Evidence rules, attribution and limitations](FLIGHT-DATA.md)
 
+## Versioned Windows builds
+
+Change `<Version>` in `app/Overhead.csproj` once per version. Use an increasing three-part number such as `2.2.7`. The app, installer and filenames use that value. Rebuild the app before packaging.
+
+On branches containing this workflow, each push runs **Build Windows MSI**. Download the versioned artifact from the successful Actions run for the unsigned x64 MSI and its SHA-256 file. The workflow checks the extracted application and tests installation and removal on a disposable Windows runner.
+
+For a release candidate, push a matching tag on the tested commit, for example `git tag v2.2.7` followed by `git push origin v2.2.7`. A mismatched tag fails the build. A successful version tag stages the installer and checksum in a draft GitHub Release. Review the remaining Windows acceptance checks before publishing. Branch pushes never create a release.
+
 ## Release notes and validation
 
 2.2.6 moves the app and tests to .NET 10. The x64 installer still bundles .NET and the Windows App SDK. No separate runtime installation is required. Settings and history formats are unchanged.

@@ -4,6 +4,7 @@ Set-Location $PSScriptRoot
 if (!$SkipAppBuild) { & "$PSScriptRoot\Build.ps1" -PublishDirectory $PublishDirectory }
 $dist = Join-Path $PSScriptRoot 'dist'
 if ($PublishDirectory) { $dist = (Resolve-Path -LiteralPath $PublishDirectory).Path }
+$version = & "$PSScriptRoot\installer\Get-Version.ps1" -Published $dist
 foreach($file in 'Overhead.exe','Overhead.Engine.exe','Overhead.ico','Microsoft.UI.Xaml.dll','App.xbf','Overhead.pri') {
     if (!(Test-Path (Join-Path $dist $file))) { throw "Missing published app file: $file. Compile the WinUI application first." }
 }
@@ -64,8 +65,10 @@ $output = Join-Path $PSScriptRoot 'msi'
 New-Item -ItemType Directory -Force $output | Out-Null
 $generated = Join-Path $output 'Payload.wxs'
 $xml.Save($generated)
-$msi = Join-Path $output 'Overhead-2.2.6-x64.msi'
-& $wix build -arch x64 -ext WixToolset.UI.wixext -bindpath "Payload=$dist" installer\Overhead.wxs $generated -o $msi
+$msi = Join-Path $output "Overhead-$version-x64.msi"
+& $wix build -arch x64 -ext WixToolset.UI.wixext -d "ProductVersion=$version" -bindpath "Payload=$dist" installer\Overhead.wxs $generated -o $msi
 if ($LASTEXITCODE -ne 0 -or !(Test-Path $msi)) { throw 'MSI build failed.' }
 Write-Host "MSI created: $msi"
-Get-FileHash $msi -Algorithm SHA256
+$hash = (Get-FileHash $msi -Algorithm SHA256).Hash
+"$hash  $([IO.Path]::GetFileName($msi))" | Set-Content -LiteralPath "$msi.sha256" -Encoding ascii
+Write-Host "SHA-256: $hash"
