@@ -41,6 +41,8 @@ This experimental option sends the aircraft hex and UTC date when a new direct d
 
 ## Versioned Windows builds
 
+Use `main` for everyday development. Push tested changes to `origin/main` and check [Build Windows MSI](https://github.com/jziyangli/Overhead/actions/workflows/windows-build.yml?query=branch%3Amain) for the installer.
+
 Change `<Version>` in `app/Overhead.csproj` once per version. Use an increasing three-part number such as `2.2.7`. The app, installer and filenames use that value. Rebuild the app before packaging.
 
 On branches containing this workflow, each push runs **Build Windows MSI**. Download the versioned artifact from the successful Actions run for the unsigned x64 MSI and its SHA-256 file. The workflow checks the extracted application and tests installation and removal on a disposable Windows runner.

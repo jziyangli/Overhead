@@ -17,6 +17,7 @@ Overhead is a personal Windows 11 tray application for timely aircraft notificat
 
 ## Development and release
 
+* Use `main` for routine development. Keep `codex/init-overhead` as the .NET 8 baseline. Verify the Windows installer workflow after pushing to `main`.
 * Maintain the Visual Studio x64 solution, C#/.NET WinUI frontend, Go worker and WiX MSI workflow while they meet product needs. Evaluate architectural changes against demonstrated failures or maintenance costs. Prefer small tested changes and native facilities.
 * Read source, tests, build scripts and existing local changes before editing. Preserve incoming work in Git. Commit meaningful tested milestones. Keep README, build instructions, architecture, limitations, release notes and dated validation evidence current.
 * Add deterministic behavioral tests for meaningful changes. Cover malformed/stale/contradictory inputs, identity and geographic boundaries, concurrency, persistence, migration, cancellation, process lifecycle and failure recovery. Keep live provider checks opt-in and outside ordinary test runs.
