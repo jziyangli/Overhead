@@ -27,7 +27,7 @@ Overhead supports **Windows 11 x64** and requires an internet connection for liv
 Run this in the download folder with the filename for your version. Continue only if the result is `True`.
 
 ```powershell
-$msi = 'Overhead-1.0.0-x64.msi'
+$msi = 'Overhead-1.0.1-x64.msi'
 $expected = ((Get-Content "$msi.sha256" -Raw) -split '\s+')[0]
 (Get-FileHash $msi -Algorithm SHA256).Hash -eq $expected
 ```
@@ -36,7 +36,7 @@ The checksum helps detect a damaged download. It does not verify the publisher.
 
 </details>
 
-**Moving from a 2.x development build?** Quit Overhead from the tray, back up `%APPDATA%\Overhead` privately, then uninstall Overhead in **Settings → Apps → Installed apps** before installing 1.0.0. Windows treats the version reset as a downgrade. Keep your data folder and check **Start at sign-in** after reinstalling. Later 1.x updates install over the previous version.
+**Moving from a 2.x development build?** Quit Overhead from the tray, back up `%APPDATA%\Overhead` privately, then uninstall Overhead in **Settings → Apps → Installed apps** before installing a 1.x release. Windows treats the version reset as a downgrade. Keep your data folder and check **Start at sign-in** after reinstalling. Later 1.x updates install over the previous version.
 
 ## Getting started
 
