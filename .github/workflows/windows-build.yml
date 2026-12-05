@@ -1,6 +1,17 @@
 name: Build Windows MSI
 on:
   workflow_dispatch:
+    inputs:
+      bump:
+        description: Version increment from the latest stable release
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+        required: true
+      publish:
+        description: Publish publicly after all checks pass (unchecked runs a preview)
+        type: boolean
+        default: false
   pull_request:
     branches: [main]
   push:
@@ -17,6 +28,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python3 validation/test_release_review.py
+      - run: python3 validation/test_prepare_release.py
       - name: Collect changes from all contributors
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
@@ -45,8 +57,25 @@ jobs:
     runs-on: windows-2025-vs2026
     outputs:
       version: ${{ steps.version.outputs.version }}
+      base: ${{ steps.candidate.outputs.base }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare release candidate
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        id: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -eo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          base=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          python validation/prepare_release.py "$base" "$BUMP"
       - name: Check installer version
         id: version
         shell: powershell
@@ -110,7 +139,7 @@ jobs:
           path: tests/Overhead.Tests/TestResults/*.trx
           if-no-files-found: warn
   upgrade:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_type == 'tag')
     needs: [build, release-review]
     runs-on: windows-2025-vs2026
     permissions:
@@ -177,3 +206,58 @@ jobs:
           jq -e --arg tag "$GITHUB_REF_NAME" --arg msi "$msi" \
             '.isDraft and .tagName == $tag and ([.assets[] | select(.size > 0) | .name] | sort) == [$msi, ($msi + ".sha256")]' draft.json
           jq -r .url draft.json
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [build, upgrade]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Overhead-${{ needs.build.outputs.version }}-x64
+      - name: Verify candidate and generate release summary
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          BASE: ${{ needs.build.outputs.base }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -eo pipefail
+          test "$(python3 validation/prepare_release.py "$BASE" "$BUMP")" = "$VERSION"
+          sha256sum -c "Overhead-$VERSION-x64.msi.sha256"
+          cat "releases/$VERSION.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish the tested installer
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          BASE: ${{ needs.build.outputs.base }}
+        run: |
+          set -eo pipefail
+          tag="v$VERSION"
+          msi="Overhead-$VERSION-x64.msi"
+          notes="releases/$VERSION.md"
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/Overhead.csproj README.md "$notes"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): prepare Overhead $VERSION"
+          fi
+          git fetch origin main --tags
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$BASE"
+          git tag "$tag"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag"
+          gh release create "$tag" "$msi" "$msi.sha256" --verify-tag --draft --title "Overhead $VERSION" --notes-file "$notes"
+          gh release view "$tag" --json isDraft,assets | jq -e --arg msi "$msi" '.isDraft and ([.assets[] | select(.size > 0) | .name] | sort) == [$msi, ($msi + ".sha256")]'
+          gh release edit "$tag" --draft=false --latest
+          mkdir verify
+          gh release download "$tag" --dir verify
+          cd verify
+          sha256sum -c "$msi.sha256"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$tag"

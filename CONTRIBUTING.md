@@ -31,6 +31,12 @@ For a clean custom publish destination, pass a new directory to `Build-MSI.ps1 -
 
 ## Preparing a release
 
+For the automated path, open [Build Windows MSI](https://github.com/jziyangli/Overhead/actions/workflows/windows-build.yml), choose **Run workflow** on **main**, and select patch, minor or major. Leave **Publish** unchecked for a preview with a downloadable installer and notes in the run summary. Check it to authorize public release after the tests, clean install and upgrade pass. No separate tag push or local build is required.
+
+Review the changes and complete manual Windows acceptance before selecting Publish. The workflow includes direct commits and merged changes. It preserves an existing notes file for the target version, otherwise it lists commit subjects. A matching manual version bump is reused. Conflicts or intervening pushes stop publication. If publication fails after creating the tag, inspect the tag and draft before retrying. Never overwrite a distributed version.
+
+### Manual alternative
+
 1. Wait for the maintainer to request a release. Use a successful build of the intended `main` commit. Download its `release-review-<commit>` artifact from Actions. It includes every reachable commit since the highest published stable version and the net file changes. Before the first published release it includes all history and the file inventory. Draft releases and unpublished tags do not reset the comparison.
 2. Review the actual diff and merged pull requests, including direct pushes, manual commits and squash merges. Check ambiguous titles, reversions and breaking changes. Credit contributors in the notes. Avoid listing reverted features or counting both a merge and its commits as separate features.
 3. Choose the highest applicable change across all contributors. Use patch for fixes and compatible performance improvements, minor for compatible features and major for incompatible changes. Documentation or tests alone usually need no release. Check any version already changed by a contributor and avoid incrementing twice. Never reuse a distributed installer version for changed code.
