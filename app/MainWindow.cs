@@ -40,7 +40,20 @@ public sealed partial class MainWindow : Window
         catch(Exception ex){settingsLoadError=ex.Message;cfg=new Config();}
         try{historyState=Storage.Load(HistoryFile,new HistoryState());if(historyState.Flights==null||historyState.Delivered==null||historyState.Flights.Any(f=>f==null||f.Title==null||f.Route==null||f.Aircraft==null||f.Position==null||f.Full==null||f.Time==null))throw new InvalidDataException("Invalid history structure.");}
         catch(Exception ex){historyLoadError=ex.Message;historyState=new();}
-        Title="Overhead";SystemBackdrop=new MicaBackdrop();AppWindow.Resize(new SizeInt32(1040,760));AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory,"Overhead.ico"));
+        Title = "Overhead";
+        SystemBackdrop = new MicaBackdrop();
+        var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
+        var size = WindowLayout.InitialSize(GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)), work.Width, work.Height);
+        AppWindow.MoveAndResize(new RectInt32(work.X + (work.Width - size.Width) / 2,
+            work.Y + (work.Height - size.Height) / 2, size.Width, size.Height));
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Overhead.ico"));
+        // In Minimal mode the pane button floats over the content, even while scrolling.
+        void ReservePaneButton() => scroll.Margin = nav.DisplayMode == NavigationViewDisplayMode.Minimal
+            ? new Thickness(0, 48, 0, 0) : new Thickness(0);
+        nav.DisplayModeChanged += (_, _) => ReservePaneButton();
+        nav.Loaded += (_, _) => ReservePaneButton();
+        scroll.SizeChanged += (_, e) => body.Margin = e.NewSize.Width < 560
+            ? new Thickness(16, 16, 16, 24) : new Thickness(28, 24, 28, 32);
         nav.MenuItems.Add(overview);nav.MenuItems.Add(history);scroll.Content=body;nav.Content=scroll;
         nav.SelectionChanged+=(_,e)=>{scroll.ChangeView(null,0,null,true);page=e.IsSettingsSelected?"settings":((e.SelectedItem as NavigationViewItem)?.Tag as string??"overview");Render();};
         Content=nav;ApplyTheme(); AppWindow.Closing+=(_,e)=>{if(!quitting){e.Cancel=true;if(tray!=null)AppWindow.Hide();else DispatcherQueue.TryEnqueue(Quit);}};
@@ -91,15 +104,35 @@ public sealed partial class MainWindow : Window
             "Light" => TitleBarTheme.Light, "Dark" => TitleBarTheme.Dark, _ => TitleBarTheme.UseDefaultAppMode
         };
     }
-    static TextBlock Text(string s,double size=14,bool bold=false)=>new(){Text=s,FontSize=size,FontWeight=bold?Microsoft.UI.Text.FontWeights.SemiBold:Microsoft.UI.Text.FontWeights.Normal,TextWrapping=TextWrapping.Wrap};
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    static extern uint GetDpiForWindow(nint hwnd);
+
+    static TextBlock Text(string value, string style = "BodyTextBlockStyle") =>
+        new() { Text = value, Style = Resource(style), TextWrapping = TextWrapping.Wrap };
+
+    static TextBlock Heading(string title, bool pageTitle = false)
+    {
+        var heading = Text(title, pageTitle ? "TitleTextBlockStyle" : "SubtitleTextBlockStyle");
+        AutomationProperties.SetHeadingLevel(heading, pageTitle
+            ? Microsoft.UI.Xaml.Automation.Peers.AutomationHeadingLevel.Level1
+            : Microsoft.UI.Xaml.Automation.Peers.AutomationHeadingLevel.Level2);
+        return heading;
+    }
 
     static Style Resource(string key) => (Style)Application.Current.Resources[key];
     static TextBlock Secondary(string value) => new() { Text = value, Style = Resource("SecondaryText") };
-    static HyperlinkButton Link(string title, string target) => new() { Content = title, NavigateUri = new Uri(target) };
+    static HyperlinkButton Link(string title, string target) => new()
+    {
+        Content = new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap },
+        NavigateUri = new Uri(target), HorizontalAlignment = HorizontalAlignment.Left,
+        Padding = new Thickness(0, 6, 0, 6)
+    };
 
     static Button Btn(string title, Action click, bool accent = false)
     {
-        var button = new Button { Content = title, HorizontalAlignment = HorizontalAlignment.Left };
+        var button = new Button { Content = new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap },
+            HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(button, title);
         if (accent) button.Style = Resource("AccentButtonStyle");
         button.Click += (_, _) => click();
         return button;
@@ -114,12 +147,17 @@ public sealed partial class MainWindow : Window
 
     static Border Card(UIElement content) => new() { Style = Resource("OverheadCard"), Child = content };
 
-    static Grid WithIcon(Symbol symbol, FrameworkElement content)
+    // Segoe Fluent Icons, using the system icon font and theme foreground.
+    const string Pin = "\uE81D", Radar = "\uEB44", Plane = "\uE709", Bell = "\uEA8F",
+        Pause = "\uE769", Play = "\uE768", Palette = "\uE790", Globe = "\uE774";
+
+    static Grid WithIcon(string glyph, FrameworkElement content)
     {
         var grid = new Grid { ColumnSpacing = 16, VerticalAlignment = VerticalAlignment.Center };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition());
-        var icon = new SymbolIcon(symbol) { Width = 24, VerticalAlignment = VerticalAlignment.Center };
+        var icon = new FontIcon { Glyph = glyph, FontSize = 20, IsTextScaleFactorEnabled = false,
+            Width = 24, VerticalAlignment = VerticalAlignment.Center };
         AutomationProperties.SetAccessibilityView(icon, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
         grid.Children.Add(icon);
         Grid.SetColumn(content, 1);
@@ -139,27 +177,30 @@ public sealed partial class MainWindow : Window
         grid.Children.Add(description);
         grid.Children.Add(action);
         Grid.SetColumn(action, 1);
-        grid.SizeChanged += (_, e) =>
+        void Reflow()
         {
-            bool narrow = e.NewSize.Width < (equal ? 450 : 420);
+            bool narrow = WindowLayout.StackRow(grid.ActualWidth, equal, TextSettings.TextScaleFactor);
             Grid.SetColumnSpan(description, narrow ? 2 : 1);
             Grid.SetColumnSpan(action, narrow ? 2 : 1);
             Grid.SetColumn(action, narrow ? 0 : 1);
             Grid.SetRow(action, narrow ? 1 : 0);
             grid.RowSpacing = narrow ? 10 : 0;
-        };
+        }
+        grid.SizeChanged += (_, _) => Reflow();
         return grid;
     }
+
+    static readonly Windows.UI.ViewManagement.UISettings TextSettings = new();
 
     static StackPanel Label(string title, params UIElement[] details)
     {
         var panel = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-        panel.Children.Add(Text(title, 15, true));
+        panel.Children.Add(Text(title, "BodyStrongTextBlockStyle"));
         foreach (var item in details) panel.Children.Add(item);
         return panel;
     }
 
-    static Expander Expand(string title, TextBlock summary, UIElement content, Symbol symbol, bool open = false)
+    static Expander Expand(string title, TextBlock summary, UIElement content, string symbol, bool open = false)
     {
         var header = WithIcon(symbol, Label(title, summary));
         header.Margin = new Thickness(0, 9, 0, 9);
@@ -173,20 +214,26 @@ public sealed partial class MainWindow : Window
         return expander;
     }
     void Add(UIElement e)=>body.Children.Add(e);
-    void Section(string s) { var heading = Text(s, 18, true); heading.Margin = new Thickness(0, 8, 0, 0); Add(heading); }
+    void Section(string title)
+    {
+        var heading = Heading(title);
+        heading.Margin = new Thickness(0, 8, 0, 0);
+        Add(heading);
+    }
     void Render(){
         pageLifetime.Cancel();pageLifetime.Dispose();pageLifetime=new CancellationTokenSource();
         body.Children.Clear();
         detection = null;
+        radiusInput = null;
+        monitoring = null;
         // Each render owns new controls; never reparent controls from an old visual tree.
         info=new InfoBar{IsOpen=false,IsClosable=true};
         status = Secondary("");
-        latestTitle = Text("", 20, true);
+        latestTitle = Text("", "SubtitleTextBlockStyle");
         latest = Secondary("");
         latestTime = Secondary("");
         flightList = new StackPanel { Spacing = 6 };
-        var heading = Text(page switch { "settings" => "Settings", "history" => "Flight history", _ => "Overview" }, 30, true);
-        AutomationProperties.SetHeadingLevel(heading, Microsoft.UI.Xaml.Automation.Peers.AutomationHeadingLevel.Level1);
+        var heading = Heading(page switch { "settings" => "Settings", "history" => "Flight history", _ => "Overview" }, true);
         if (page == "history")
         {
             clearHistory = Btn("Clear history", ClearHistory);
@@ -225,31 +272,42 @@ public sealed partial class MainWindow : Window
         var title = !cfg.Configured ? "Set up monitoring" : cfg.Enabled ? "Monitoring on" : "Monitoring paused";
         var action = !cfg.Configured ? "Set monitoring location" : cfg.Enabled ? "Pause monitoring" : "Resume monitoring";
         var monitor = Btn(action, () => { if (cfg.Configured) ToggleMonitoring(); else OpenSettings(); }, true);
-        var state = Stack(Text(title, 22, true));
+        var state = Stack(Text(title, "SubtitleTextBlockStyle"));
+        state.Spacing = 4;
         if (cfg.Configured && cfg.Enabled) state.Children.Add(status);
         if (!cfg.Notifications) state.Children.Add(Secondary("Flight notifications are off."));
-        var icon = !cfg.Configured ? Symbol.MapPin : cfg.Enabled ? Symbol.View : Symbol.Pause;
+        var icon = !cfg.Configured ? Pin : cfg.Enabled ? Radar : Pause;
         Add(Card(Row(WithIcon(icon, state), monitor)));
         if (!NotificationReady) Add(Card(Text("Windows notifications unavailable. " + NotificationError)));
         if (cfg.Configured)
         {
             var edit = Btn("Change area", OpenDetection);
             AutomationProperties.SetName(edit, "Change detection settings");
-            Add(Card(Row(WithIcon(Symbol.MapPin, Label("Detection area", Text(LocationText()), Secondary(AreaText()))), edit)));
+            Add(Card(Row(WithIcon(Pin, Label("Detection area", Text(LocationText()), Secondary(AreaText()))), edit)));
         }
         Section("Latest flight");
         ShowLatest();
         var details = Stack(latestTitle, latest, latestTime);
         details.Spacing = 6;
-        Add(Card(Row(details, Btn("View flight history", OpenHistory))));
+        Add(Card(Row(WithIcon(Plane, details), Btn("View flight history", OpenHistory))));
     }
 
     void OpenDetection()
     {
         OpenSettings();
-        if (detection is null) return;
+        if (detection is null || radiusInput is not { } target) return;
+        void FocusRadius(object sender, RoutedEventArgs args)
+        {
+            target.Loaded -= FocusRadius;
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+            {
+                if (target != radiusInput || detection?.IsExpanded != true) return;
+                target.Focus(FocusState.Programmatic);
+                target.StartBringIntoView();
+            });
+        }
+        target.Loaded += FocusRadius;
         detection.IsExpanded = true;
-        detection.StartBringIntoView();
     }
 
     void History()
@@ -264,7 +322,7 @@ public sealed partial class MainWindow : Window
         {
             Title = "Clear flight history?", Content = "This removes all saved flights. You can't undo this.",
             PrimaryButtonText = "Clear", CloseButtonText = "Cancel",
-            DefaultButton = ContentDialogButton.Close, XamlRoot = nav.XamlRoot
+            DefaultButton = ContentDialogButton.Close, XamlRoot = nav.XamlRoot, RequestedTheme = nav.RequestedTheme
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
         try
@@ -292,7 +350,7 @@ public sealed partial class MainWindow : Window
         var records = flights.Select(f => (Flight: f, Time: f.LocalTime())).OrderByDescending(item => item.Time);
         foreach (var day in records.GroupBy(item => item.Time?.Date))
         {
-            var heading = Text(day.Key?.ToString("D") ?? "Unknown date", 16, true);
+            var heading = Heading(day.Key?.ToString("D") ?? "Unknown date");
             heading.Margin = new Thickness(0, 10, 0, 4);
             flightList.Children.Add(heading);
             foreach (var (flight, time) in day)
@@ -316,20 +374,33 @@ public sealed partial class MainWindow : Window
 
     FrameworkElement FlightDetails(Flight f)
     {
+        var copied = Secondary("Copied to clipboard");
+        copied.Visibility = Visibility.Collapsed;
+        AutomationProperties.SetLiveSetting(copied, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         var copy = Btn("Copy details", () =>
         {
+            copied.Visibility = Visibility.Collapsed;
             try
             {
                 var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
                 data.SetText(f.HistoryDetails());
                 Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+                copied.Visibility = Visibility.Visible;
+                Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.FromElement(copied)
+                    ?.RaiseAutomationEvent(Microsoft.UI.Xaml.Automation.Peers.AutomationEvents.LiveRegionChanged);
             }
             catch (Exception ex) { Report("Could not copy flight details. " + ex.Message); }
         });
-        var details = Text(f.HistoryDetails(includeSummary: false));
-        details.IsTextSelectionEnabled = true;
-        if (!cfg.LookupDepartures || !f.CanCheckDeparture(DateTimeOffset.UtcNow)) return Stack(details, copy);
-        return Stack(details, Row(copy, Btn("Check departure with FlyItalyADSB", () => CheckDeparture(f))));
+        var details = Stack(Text(f.Aircraft, "BodyStrongTextBlockStyle"));
+        details.Spacing = 4;
+        if (f.IdentityText() is { } identity) details.Children.Add(Secondary(identity));
+        details.Children.Add(Text(f.ItineraryText()));
+        if (f.DepartureCredit() is { } credit) details.Children.Add(Secondary(credit));
+        if (f.ReferenceText() is { } reference) details.Children.Add(Secondary(reference));
+        foreach (var line in details.Children.OfType<TextBlock>()) line.IsTextSelectionEnabled = true;
+        UIElement actions = cfg.LookupDepartures && f.CanCheckDeparture(DateTimeOffset.UtcNow)
+            ? Row(copy, Btn("Check departure with FlyItalyADSB", () => CheckDeparture(f))) : copy;
+        return Stack(details, actions, copied);
     }
 
     void CheckDeparture(Flight f)
@@ -402,7 +473,13 @@ public sealed partial class MainWindow : Window
         if (page == "overview") Render();
         return true;
     }
-    void ToggleMonitoring(){if(Commit(cfg with{Enabled=!cfg.Enabled},true)&&page=="settings")Render();}
+    void ToggleMonitoring()
+    {
+        if (!cfg.Configured) { OpenSettings(); return; }
+        // A tray action must leave pending edits and expanded sections intact.
+        if (Commit(cfg with { Enabled = !cfg.Enabled }, true) && monitoring != null)
+            monitoring.IsOn = cfg.Enabled;
+    }
     void Launch(string target)
     {
         try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }

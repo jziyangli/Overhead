@@ -125,24 +125,31 @@ public record Flight(string Title,string Route,string Aircraft,string Position,s
         var days = (now.UtcDateTime.Date - observed.UtcDateTime.Date).Days;
         return days is >= 1 and <= 7;
     }
-    public string HistoryDetails(bool includeSummary = true)
+    public string? IdentityText()
     {
         // Older workers embedded unqualified airport and city pairs in Full.
         // Rebuild the view from structured fields and retain its identity footer.
         var identity = Full.Split('\n').LastOrDefault()?.Trim();
+        if (identity?.StartsWith("Callsign: ", StringComparison.Ordinal) == true) return identity;
+        return string.IsNullOrWhiteSpace(AircraftId) ? null : $"Aircraft ID: {AircraftId}";
+    }
+
+    public string? DepartureCredit() => (ReportedOrigin is not null || FromTrack) && DepartureText() is not null
+        ? "Departure data: FlyItalyADSB (CC BY-SA 4.0)" : null;
+
+    public string? ReferenceText() => string.IsNullOrWhiteSpace(Route) || Route == "Route unavailable"
+        ? null : "Unverified callsign reference: " + Route.Replace(" (route lookup)", "");
+
+    public string HistoryDetails(bool includeSummary = true)
+    {
         var details = new List<string>();
         if (includeSummary) details.Add(Title);
         details.Add(Aircraft);
         if (includeSummary) details.Add(Position);
-        if (identity?.StartsWith("Callsign: ", StringComparison.Ordinal) == true)
-            details.Add(identity);
-        else if (!string.IsNullOrWhiteSpace(AircraftId))
-            details.Add($"Aircraft ID: {AircraftId}");
+        if (IdentityText() is { } identity) details.Add(identity);
         details.Add(ItineraryText());
-        if ((ReportedOrigin is not null || FromTrack) && DepartureText() is not null)
-            details.Add("Departure data: FlyItalyADSB (CC BY-SA 4.0)");
-        if (!string.IsNullOrWhiteSpace(Route) && Route != "Route unavailable")
-            details.Add("Unverified callsign reference: " + Route.Replace(" (route lookup)", ""));
+        if (DepartureCredit() is { } credit) details.Add(credit);
+        if (ReferenceText() is { } reference) details.Add(reference);
         return string.Join(Environment.NewLine, details);
     }
 }

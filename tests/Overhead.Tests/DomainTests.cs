@@ -18,6 +18,19 @@ public class DomainTests
         Assert.Contains("Unverified callsign reference", f.HistoryDetails(includeSummary: false));
     }
 
+    [Fact] public void HistorySeparatesIdentityAndUnverifiedReferencesFromTheItinerary()
+    {
+        var flight = Flight("example") with { Full = "SEA → PDX\nCallsign: TEST · ICAO: abc123", Route = "SEA → PDX (route lookup)" };
+        Assert.Equal("Callsign: TEST · ICAO: abc123", flight.IdentityText());
+        Assert.Equal("Unverified callsign reference: SEA → PDX", flight.ReferenceText());
+        Assert.DoesNotContain("PDX", flight.ItineraryText());
+        Assert.Null(flight.DepartureCredit());
+        var legacy = flight with { Full = "SEA → PDX", Route = "Route unavailable", AircraftId = "abc123" };
+        Assert.Equal("Aircraft ID: abc123", legacy.IdentityText());
+        Assert.Null(legacy.ReferenceText());
+        Assert.DoesNotContain("PDX", legacy.HistoryDetails());
+    }
+
     [Fact] public void HistoryUsesLocalDatesAndPreservesLegacyTimestamps()
     {
         var time = DateTimeOffset.Parse("2026-12-03T00:30:00+11:00");

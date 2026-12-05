@@ -7,6 +7,8 @@ namespace Overhead;
 public sealed partial class MainWindow
 {
     Expander? detection;
+    NumberBox? radiusInput;
+    ToggleSwitch? monitoring;
     void Settings()
     {
         Section("Detection");
@@ -21,11 +23,12 @@ public sealed partial class MainWindow
         var test = Btn("Send test", () => Notify(new Flight("Alaska Airlines AS123", "SEA → LAX (example)",
             "Boeing 737-900 · N123XX", "1.2 mi · 7,500 ft · 280 kt", "", ""), true));
         Add(Card(Stack(
-            Row(WithIcon(Symbol.Message, Text("Flight notifications")), notifications),
+            Row(WithIcon(Bell, Label("Flight notifications")), notifications),
             Row(Link("Windows notification settings", "ms-settings:notifications"), test))));
 
         Section("General");
-        var monitoring = Toggle("Monitoring", cfg.Enabled, value => Commit(cfg with { Enabled = value }, true));
+        monitoring = Toggle("Monitoring", cfg.Enabled,
+            value => value == cfg.Enabled || Commit(cfg with { Enabled = value }, true));
         var startup = Toggle("Start at sign-in", Storage.IsInstalled && cfg.Startup, value => Commit(cfg with { Startup = value }, false));
         startup.IsEnabled = Storage.IsInstalled;
         var theme = Combo("", cfg.Theme, "System", "Light", "Dark");
@@ -37,10 +40,10 @@ public sealed partial class MainWindow
                 theme.SelectedItem = cfg.Theme;
         };
         Add(Card(Stack(
-            Row(WithIcon(Symbol.View, Text("Monitoring")), monitoring),
-            Row(WithIcon(Symbol.Play, Label("Start at sign-in", Secondary(Storage.IsInstalled
+            Row(WithIcon(Radar, Label("Monitoring")), monitoring),
+            Row(WithIcon(Play, Label("Start at sign-in", Secondary(Storage.IsInstalled
                 ? "Opens in the system tray." : "Available after installation."))), startup),
-            Row(WithIcon(Symbol.FontColor, Text("App theme")), theme),
+            Row(WithIcon(Palette, Label("App theme")), theme),
             Link("Windows startup apps", "ms-settings:startupapps"))));
 
         Section("About");
@@ -53,6 +56,7 @@ public sealed partial class MainWindow
     {
         var summary = Secondary(AreaText());
         var radius = Num("Radius (miles)", cfg.Radius, .1, 50, .1);
+        radiusInput = radius;
         var min = Num("Minimum altitude (ft)", cfg.MinAlt, -1500, 100000, 500);
         var max = Num("Maximum altitude (ft)", cfg.MaxAlt, -1500, 100000, 500);
         var elevation = Num("Site elevation (ft)", cfg.Elevation, -1500, 30000, 100);
@@ -64,6 +68,10 @@ public sealed partial class MainWindow
         ShowElevation();
         var unknown = new CheckBox { Content = "Include aircraft with unknown altitude", IsChecked = cfg.IncludeUnknown };
         var feedback = new InfoBar { Severity = InfoBarSeverity.Success, Message = "Detection area saved." };
+        foreach (var field in new[] { radius, min, max, elevation })
+            field.ValueChanged += (_, _) => feedback.IsOpen = false;
+        basis.SelectionChanged += (_, _) => feedback.IsOpen = false;
+        unknown.Click += (_, _) => feedback.IsOpen = false;
         var apply = Btn("Apply detection area", () =>
         {
             feedback.IsOpen = false;
@@ -78,7 +86,7 @@ public sealed partial class MainWindow
             }
         }, true);
         return Expand("Detection area", summary,
-            Stack(Columns(radius, basis), Columns(min, max), site, unknown, apply, feedback), Symbol.Find);
+            Stack(Columns(radius, basis), Columns(min, max), site, unknown, apply, feedback), Radar);
     }
 
     FrameworkElement ProviderCard()
@@ -90,7 +98,7 @@ public sealed partial class MainWindow
         var interval = Num("Target interval (seconds)", cfg.Interval, 10, 600, 5);
         var cooldown = Num("Time away before another alert (min)", cfg.Reentry, 1, 120);
         var quota = Secondary("");
-        var attribution = new HyperlinkButton();
+        var attribution = Link("", "https://www.adsb.lol/docs/open-data/api");
         var adaptive = new CheckBox { Content = "Check more often as aircraft approach", IsChecked = cfg.Adaptive };
         var estimates = new CheckBox { Content = "Include estimated crossings", IsChecked = cfg.EstimatedCrossings };
         var departures = new CheckBox { Content = "Look up departures with FlyItalyADSB", IsChecked = cfg.LookupDepartures };
@@ -98,8 +106,10 @@ public sealed partial class MainWindow
         var history = Stack(historyKey, Secondary("Sends the aircraft ID and date when the departure is unknown."),
             Link("FlyItalyADSB tracks (CC BY-SA 4.0)", "https://flyitalyadsb.com/data/api/docs/history/"));
 
+        var feedback = new InfoBar { Severity = InfoBarSeverity.Success, Message = "Data settings saved." };
         void UpdateOptions()
         {
+            feedback.IsOpen = false;
             var selected = (string?)provider.SelectedItem;
             var italy = selected == "flyitalyadsb.com";
             key.Header = italy ? "FlyItalyADSB API key" : "API key (optional)";
@@ -112,7 +122,7 @@ public sealed partial class MainWindow
                 "adsb.fi" => "https://adsb.fi/", "flyitalyadsb.com" => "https://flyitalyadsb.com/data/api/",
                 "airplanes.live" => "https://airplanes.live/api-docs/", _ => "https://www.adsb.lol/docs/open-data/api"
             });
-            attribution.Content = selected == "adsb.fi" ? "Aircraft positions provided by adsb.fi (personal use only)" : "Provider terms";
+            ((TextBlock)attribution.Content).Text = selected == "adsb.fi" ? "Aircraft positions provided by adsb.fi (personal use only)" : "Provider terms";
             quota.Text = Config.PollingSummary(selected, key.Password, feeder.IsChecked == true, interval.Value);
         }
 
@@ -128,7 +138,10 @@ public sealed partial class MainWindow
         departures.Click += (_, _) => UpdateOptions();
         interval.ValueChanged += (_, _) => UpdateOptions();
         UpdateOptions();
-        var feedback = new InfoBar { Severity = InfoBarSeverity.Success, Message = "Data settings saved." };
+        cooldown.ValueChanged += (_, _) => feedback.IsOpen = false;
+        historyKey.PasswordChanged += (_, _) => feedback.IsOpen = false;
+        adaptive.Click += (_, _) => feedback.IsOpen = false;
+        estimates.Click += (_, _) => feedback.IsOpen = false;
         var apply = Btn("Apply data settings", () =>
         {
             feedback.IsOpen = false;
@@ -156,12 +169,50 @@ public sealed partial class MainWindow
         var controls = Stack(provider, key, feeder, Columns(interval, cooldown), quota, adaptive, estimates,
             departures, history, Secondary("Your provider receives the location. ADSBDB receives callsigns and aircraft IDs."),
             attribution, apply, feedback);
-        return Expand("Aircraft data", summary, controls, Symbol.World);
+        return Expand("Aircraft data", summary, controls, Globe);
     }
 
-    static NumberBox Num(string label,double value,double min,double max,double step=1)=>new(){Header=label,Value=value,Minimum=min,Maximum=max,SmallChange=step,LargeChange=step*5,SpinButtonPlacementMode=NumberBoxSpinButtonPlacementMode.Compact,MinWidth=0,ValidationMode=NumberBoxValidationMode.InvalidInputOverwritten};
-    static ComboBox Combo(string label,string selected,params string[] options){var c=new ComboBox{Header=label,MinWidth=0,HorizontalAlignment=HorizontalAlignment.Stretch};foreach(var s in options)c.Items.Add(s);c.SelectedItem=selected;return c;}
-    ToggleSwitch Toggle(string label,bool value,Func<bool,bool> change){var t=new ToggleSwitch{IsOn=value};AutomationProperties.SetName(t,label);bool reverting=false;t.Toggled+=(_,_)=>{if(reverting)return;if(!change(t.IsOn)){reverting=true;t.IsOn=!t.IsOn;reverting=false;}};return t;}
+    static NumberBox Num(string label, double value, double min, double max, double step = 1)
+    {
+        var field = new NumberBox
+        {
+            Header = Text(label), Value = value, Minimum = min, Maximum = max,
+            SmallChange = step, LargeChange = step * 5, MinWidth = 0,
+            SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Inline,
+            ValidationMode = NumberBoxValidationMode.InvalidInputOverwritten
+        };
+        AutomationProperties.SetName(field, label);
+        return field;
+    }
+
+    static ComboBox Combo(string label, string selected, params string[] options)
+    {
+        var combo = new ComboBox { MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch };
+        if (label.Length > 0)
+        {
+            combo.Header = Text(label);
+            AutomationProperties.SetName(combo, label);
+        }
+        foreach (var option in options) combo.Items.Add(option);
+        combo.SelectedItem = selected;
+        return combo;
+    }
+
+    static ToggleSwitch Toggle(string label, bool value, Func<bool, bool> change)
+    {
+        var toggle = new ToggleSwitch { IsOn = value, MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
+        AutomationProperties.SetName(toggle, label);
+        bool reverting = false;
+        toggle.Toggled += (_, _) =>
+        {
+            if (reverting || change(toggle.IsOn)) return;
+            reverting = true;
+            toggle.IsOn = !toggle.IsOn;
+            reverting = false;
+        };
+        return toggle;
+    }
+
     FrameworkElement LocationCard(){
         const string device="Use this PC’s location", search="Search by address", manual="Enter coordinates";
         var token=pageLifetime.Token;
@@ -172,19 +223,25 @@ public sealed partial class MainWindow
         var lat=Num("Latitude",cfg.Configured?cfg.Lat:double.NaN,-90,90,.0001);
         var lon=Num("Longitude",cfg.Configured?cfg.Lon:double.NaN,-180,180,.0001);
         var address=new TextBox{Header="U.S. street address",PlaceholderText="Street address, city, state, ZIP",MaxLength=300};
-        var results=new ComboBox{Header="Matching addresses",HorizontalAlignment=HorizontalAlignment.Stretch,MaxWidth=580,Visibility=Visibility.Collapsed};
+        var results=new ComboBox{Header="Matching addresses",HorizontalAlignment=HorizontalAlignment.Stretch,MinWidth=0,Visibility=Visibility.Collapsed};
         var progress=new ProgressRing{IsActive=false,Width=24,Height=24,HorizontalAlignment=HorizontalAlignment.Left};
         AutomationProperties.SetName(progress,"Looking up location");
         var progressText=Text("Looking up location…");
-        var progressRow=new StackPanel{Orientation=Orientation.Horizontal,Spacing=8,Visibility=Visibility.Collapsed};
-        progressRow.Children.Add(progress);progressRow.Children.Add(progressText);
+        var progressRow = new Grid { ColumnSpacing = 8, Visibility = Visibility.Collapsed };
+        progressRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        progressRow.ColumnDefinitions.Add(new ColumnDefinition());
+        Grid.SetColumn(progressText, 1);
+        progressRow.Children.Add(progress);
+        progressRow.Children.Add(progressText);
         var preview=Text("");preview.Visibility=Visibility.Collapsed;
         var feedback=new InfoBar{IsOpen=false,IsClosable=true};
+        lat.ValueChanged += (_, _) => feedback.IsOpen = false;
+        lon.ValueChanged += (_, _) => feedback.IsOpen = false;
         LocationMatch? candidate=null;
         string candidateSource="";
         bool busy=false;
         void Message(string message,InfoBarSeverity severity=InfoBarSeverity.Informational){feedback.Message=message;feedback.Severity=severity;feedback.IsOpen=true;}
-        void Preview(LocationMatch match,string source){candidate=match;candidateSource=source;lat.Value=match.Latitude;lon.Value=match.Longitude;
+        void Preview(LocationMatch match,string source){feedback.IsOpen=false;candidate=match;candidateSource=source;lat.Value=match.Latitude;lon.Value=match.Longitude;
             preview.Text=$"{match.Latitude:F5}, {match.Longitude:F5}" + (match.AccuracyMeters is double accuracy ? $" · Accurate to about {accuracy:N0} m" : "");preview.Visibility=Visibility.Visible;}
         Button deviceButton=null!, searchButton=null!;
         var coordinates=Columns(lat,lon);
@@ -236,7 +293,7 @@ public sealed partial class MainWindow
         UpdateMethod();
         var content = Stack(method, devicePanel, addressPanel, progressRow, feedback, preview, coordinates,
             Secondary("The saved location is shared with your aircraft provider. It stays fixed until you change it."), apply);
-        return Expand("Monitoring location", saved, content, Symbol.MapPin, !cfg.Configured);
+        return Expand("Monitoring location", saved, content, Pin, !cfg.Configured);
     }
 
 }

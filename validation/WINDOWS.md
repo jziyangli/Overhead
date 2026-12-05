@@ -1,5 +1,13 @@
 # Windows handover and release evidence
 
+## Unreleased interface review, December 4, 2026
+
+With a disposable paused profile and synthetic history, inspected Overview, Settings and Flight history on Windows 11. Switched from light to dark and verified dark mode persisted after relaunch. A temporary 420 × 640 preview exposed a menu button overlapping the page title and a floating number spinner covering another field. Rechecked the reserved menu area, inline spinners, Change area focus, Tab to Altitude reference, history expansion and Escape to cancel clearing. Removed the preview override and inspected the normal launch size and expanded flight details again.
+
+Visual Studio x64 Debug and Release builds each passed all 61 xUnit cases. The layout cases exercise launch sizing at 100%, 125%, 150% and 200% DPI, limited work areas and reflow with enlarged text. Go vet, ordinary and race tests, and the offline worker process smoke test passed. Build-MSI and validate-msi matched all 512 files and launched the extracted Release Overview. This local development package retains version 1.0.0.
+
+Manual follow-up includes mixed-DPI displays, enlarged Windows text, high contrast, Narrator, clipboard feedback and tray pause with unsaved edits. This pass did not exercise sign-in, live monitoring or notification banners.
+
 ## 1.0.0 version reset, December 4, 2026
 
 Windows PowerShell version tests, the v1.0.0 project/tag comparison, lifecycle script parsing and all four release review tests passed locally. The existing MSI downgrade guard remains active. The tag workflow tests uninstalling the 2.2.7 development build before installing 1.0.0 on a disposable runner. This is a fresh install, so sign-in startup defaults to enabled. Later version tags use the ordinary in-place upgrade checks.

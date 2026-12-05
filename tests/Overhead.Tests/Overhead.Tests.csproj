@@ -5,6 +5,7 @@
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
     <Compile Include="../../app/Models.cs" Link="Models.cs" />
+    <Compile Include="../../app/WindowLayout.cs" Link="WindowLayout.cs" />
     <Compile Include="../../app/SettingsFile.cs" Link="SettingsFile.cs" />
     <Compile Include="../../app/HistoryState.cs" Link="HistoryState.cs" />
     <Compile Include="../../app/LocationParsing.cs" Link="LocationParsing.cs" />
