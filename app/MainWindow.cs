@@ -13,6 +13,7 @@ namespace Overhead;
 public sealed partial class MainWindow : Window
 {
     Config cfg=new();
+    readonly FlightAlerts alerts = new();
     HistoryState historyState=new();
     List<Flight> flights=>historyState.Flights;
     string? settingsLoadError,historyLoadError;
@@ -83,9 +84,11 @@ public sealed partial class MainWindow : Window
             nav.SelectedItem = overview;
             if (!background || !cfg.Configured || tray == null) Show();
         }
+        bool sessionWatchFailed = tray != null && !tray.WatchSession(alerts);
         await MigrateHistoryAsync();if(quitting)return;initializing=false;
         if(page=="history")RefreshFlights();if(page=="overview")Render();
         RestartEngine();
+        if (sessionWatchFailed) Report("Windows lock detection is unavailable. Flight alerts may appear while locked.", InfoBarSeverity.Warning);
         if(settingsLoadError!=null)Report("Saved settings could not be loaded. Restore settings.json or move it aside before saving: "+settingsLoadError);
         if(historyLoadError!=null)Report("Saved history could not be loaded. Monitoring paused to protect your data: "+historyLoadError);
     }
@@ -533,7 +536,7 @@ public sealed partial class MainWindow : Window
         try{Storage.Save(HistoryFile,next);}catch(Exception ex){SetStatus("History save failed; alert will be retried: "+ex.Message);Report("History save failed: "+ex.Message);return;}
         historyState=next;Ack(id);
         if(page=="history")RefreshFlights();if(page=="overview")ShowLatest();
-        if(cfg.Notifications&&cfg.Enabled&&HistoryState.IsFresh(f,DateTimeOffset.UtcNow))Notify(f,false);
+        if (cfg.Notifications && cfg.Enabled) Notify(f, false);
     }
     void Notify(Flight f, bool test)
     {
@@ -545,7 +548,13 @@ public sealed partial class MainWindow : Window
             if ((test ? f.Route : f.DepartureText()) is { } departure) builder.AddText(departure);
             builder.AddText(f.Aircraft + " · " + f.Position)
                 .AddButton(new AppNotificationButton("View flight history").AddArgument("action", "history"));
-            AppNotificationManager.Default.Show(builder.BuildNotification());
+            var notification = builder.BuildNotification();
+            var now = DateTimeOffset.UtcNow;
+            var plan = test ? new AlertPlan(now.AddMinutes(1), false) : alerts.Plan(f, now, Environment.TickCount64);
+            if (plan is not { } delivery) return;
+            notification.Expiration = delivery.Expiration;
+            notification.SuppressDisplay = delivery.Silent;
+            AppNotificationManager.Default.Show(notification);
             if (test) Report("Test sent. Windows controls whether a banner appears.", InfoBarSeverity.Success);
         }
         catch (Exception ex) { Report("Notification failed: " + ex.Message); }

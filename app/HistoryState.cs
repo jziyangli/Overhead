@@ -33,8 +33,6 @@ public sealed record HistoryState
         return result;
     }
     static string Repair(string value) => value.Replace("â†’", "→").Replace("Â·", "·");
-    public static bool IsFresh(Flight flight, DateTimeOffset now) => DateTimeOffset.TryParse(flight.Time, out var detected)
-        && now - detected <= TimeSpan.FromMinutes(2) && detected - now <= TimeSpan.FromSeconds(30);
     public static bool Valid(Flight? flight) => flight is not null && !string.IsNullOrWhiteSpace(flight.Title)
         && flight.Route is not null && flight.Aircraft is not null && flight.Position is not null && flight.Full is not null
         && DateTimeOffset.TryParse(flight.Time, out _) && !string.IsNullOrWhiteSpace(flight.EncounterId);

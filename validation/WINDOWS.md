@@ -1,5 +1,11 @@
 # Windows handover and release evidence
 
+## Notification backlog, December 6, 2026
+
+The Debug x64 solution built and all 70 xUnit tests passed. Simulated cases include an eight-hour lock and sleep, resume before unlock, a short suspension, delayed delivery, future timestamps, clock rollback and 50 encounters in a burst. The offline Windows smoke script passed native test notification submission, tray activation, pause and resume, process crashes and lost acknowledgment replay. No actual workstation lock or power transition was performed.
+
+For manual acceptance, lock the PC during traffic and repeat with sleep longer than a minute. Verify that prior encounters do not produce a burst on return, that recorded flights remain in history and that a new pass can trigger a banner. Check with Do not disturb both on and off.
+
 ## Unreleased interface review, December 4, 2026
 
 With a disposable paused profile and synthetic history, inspected Overview, Settings and Flight history on Windows 11. Switched from light to dark and verified dark mode persisted after relaunch. A temporary 420 × 640 preview exposed a menu button overlapping the page title and a floating number spinner covering another field. Rechecked the reserved menu area, inline spinners, Change area focus, Tab to Altitude reference, history expansion and Escape to cancel clearing. Removed the preview override and inspected the normal launch size and expanded flight details again.

@@ -183,7 +183,61 @@ public class DomainTests
     [Fact] public void HistoryEvictionDoesNotForgetDelivered(){var h=new HistoryState();for(int i=0;i<250;i++)h=h.Record(Flight(i.ToString()));Assert.Equal(200,h.Flights.Count);Assert.True(h.Contains("0"));Assert.Same(h,h.Record(Flight("0")));}
     [Fact] public void HistorySerializationRoundTrip(){var h=new HistoryState().Record(Flight("one"));var reload=JsonSerializer.Deserialize<HistoryState>(JsonSerializer.Serialize(h))!;Assert.True(reload.Contains("one"));Assert.Single(reload.Flights);}
     [Fact] public void ImportRepairsKnownEncoding(){var h=HistoryState.Import(new[]{Flight("one") with {Route="LAX â†’ CVG"}});Assert.Equal("LAX → CVG",h.Flights.Single().Route);}
-    [Fact] public void StaleReplaysDoNotNotify(){var now=DateTimeOffset.UtcNow;Assert.False(HistoryState.IsFresh(Flight("one",now.AddMinutes(-3)),now));Assert.False(HistoryState.IsFresh(Flight("two",now.AddMinutes(1)),now));Assert.True(HistoryState.IsFresh(Flight("three",now.AddSeconds(-10)),now));}
+    static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-12-06T20:00:00Z");
+
+    [Theory]
+    [InlineData(-7200, 0)]
+    [InlineData(-60, 0)]
+    [InlineData(-59, 1)]
+    [InlineData(-10, 50)]
+    [InlineData(0, 60)]
+    [InlineData(30, 60)]
+    [InlineData(31, 0)]
+    public void ExpirationUsesOriginalObservation(int offset, int remaining)
+    {
+        var plan = new FlightAlerts().Plan(Flight("one", Now.AddSeconds(offset)), Now, 0);
+        Assert.Equal(remaining == 0 ? (DateTimeOffset?)null : Now.AddSeconds(remaining), plan?.Expiration);
+    }
+
+    [Fact] public void ResumeWhileLockedKeepsBacklogSilentUntilNewObservation()
+    {
+        var alerts = new FlightAlerts();
+        alerts.SetLocked(true, Now.AddHours(-8));
+        alerts.SetSleeping(true, Now.AddHours(-8));
+        alerts.SetSleeping(false, Now.AddSeconds(-10));
+        Assert.Null(alerts.Plan(Flight("locked", Now), Now, 1));
+        alerts.SetLocked(false, Now);
+        for (int i = 1; i <= 40; i++)
+            Assert.Null(alerts.Plan(Flight(i.ToString(), Now.AddSeconds(-i)), Now, i));
+        Assert.False(alerts.Plan(Flight("new", Now), Now, 50)?.Silent);
+    }
+
+    [Fact] public void ShortSleepRejectsPriorEventsAndClockRollbackRecovers()
+    {
+        var alerts = new FlightAlerts();
+        alerts.SetSleeping(true, Now.AddSeconds(-5));
+        Assert.Null(alerts.Plan(Flight("sleep", Now), Now, 0));
+        alerts.SetSleeping(false, Now);
+        Assert.Null(alerts.Plan(Flight("old", Now.AddSeconds(-2)), Now, 1));
+        var corrected = Now.AddHours(-1);
+        Assert.False(alerts.Plan(Flight("fresh", corrected), corrected, 2)?.Silent);
+    }
+
+    [Fact] public void BurstLimitSlidesWithoutDelayingOrLosingHistory()
+    {
+        var alerts = new FlightAlerts();
+        var history = new HistoryState();
+        for (int i = 0; i < 50; i++)
+        {
+            var flight = Flight(i.ToString(), Now);
+            history = history.Record(flight);
+            Assert.Equal(i >= 3, alerts.Plan(flight, Now, i * 100)?.Silent);
+        }
+        Assert.Equal(50, history.Delivered.Count);
+        Assert.True(alerts.Plan(Flight("early", Now), Now, 14999)?.Silent);
+        Assert.False(alerts.Plan(Flight("ready", Now), Now, 15000)?.Silent);
+        Assert.True(alerts.Plan(Flight("next", Now), Now, 15001)?.Silent);
+    }
     [Fact] public void MalformedEventRejected(){Assert.False(HistoryState.Valid(null));Assert.False(HistoryState.Valid(Flight("")));Assert.False(HistoryState.Valid(Flight("id") with {Time="invalid"}));Assert.True(HistoryState.Valid(Flight("id")));}
     [Fact] public void AddressCoordinatesAreCorrectlyOrdered(){using var doc=JsonDocument.Parse("""{"result":{"addressMatches":[{"matchedAddress":"Example","coordinates":{"x":-122.1,"y":47.2}},{"matchedAddress":"Example","coordinates":{"x":-122.1,"y":47.2}},{"matchedAddress":"Invalid","coordinates":{"x":200,"y":47}}]}}""");var match=Assert.Single(LocationParsing.ParseCensus(doc.RootElement));Assert.Equal(47.2,match.Latitude);Assert.Equal(-122.1,match.Longitude);}
     [Theory] [InlineData("null")] [InlineData("[]")] [InlineData("{}")] public void MalformedGeocoderResponse(string json){using var doc=JsonDocument.Parse(json);Assert.Throws<InvalidOperationException>(()=>LocationParsing.ParseCensus(doc.RootElement));}
