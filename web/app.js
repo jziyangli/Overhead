@@ -1,3 +1,5 @@
+import { initializeLive } from './live.js';
+
 const $ = id => document.getElementById(id);
 const form = $('filters');
 const number = new Intl.NumberFormat('en-US');
@@ -34,7 +36,7 @@ function element(tag, content, className = '') {
 
 // Treat imported fields as untrusted text. Never promote Route or legacy Full into an itinerary.
 class FlightList extends HTMLElement {
-  show(flights, fromFile = false) {
+  show(flights, localTime = false, empty = 'No flights match these filters.') {
     const expanded = new Set([...this.querySelectorAll('details[open]')].map(d => d.dataset.key));
     const rows = flights.map(f => {
       const row = document.createElement('details');
@@ -46,20 +48,22 @@ class FlightList extends HTMLElement {
       const name = element('span', '', 'identity');
       name.append(element('strong', f.Title), element('small', f.Aircraft));
       const stamp = new Date(f.Time);
-      const when = element('time', fromFile ? local.format(stamp) : time.format(stamp) + ' PT');
+      const when = element('time', localTime ? local.format(stamp) : time.format(stamp) + ' PT');
       summary.append(glyph, name, element('span', f.Position, 'position'), when);
       const more = element('div', '', 'more');
       for (const [label, value] of [['Callsign',f.Callsign],['Registration',f.Registration],['Aircraft ID',f.AircraftId]]) {
         if (typeof value === 'string' && value) more.append(element('span',label + ' · ' + value));
       }
-      more.append(element('span', 'Itinerary unavailable'));
+      more.append(element('span', f.InferredOrigin ? 'Inferred departure: ' + f.InferredOrigin + ' · Destination unavailable' : 'Itinerary unavailable'));
+      if (f.Route && f.Route !== 'Route unavailable') more.append(element('span', 'Unverified callsign reference: ' + f.Route));
       row.append(summary, more);
       return row;
     });
-    this.replaceChildren(...(rows.length ? rows : [element('p', 'No flights match these filters.', 'empty')]));
+    this.replaceChildren(...(rows.length ? rows : [element('p', empty, 'empty')]));
   }
 }
 customElements.define('flight-list', FlightList);
+initializeLive();
 
 function historyList() {
   const query = $('search').value.trim().toLowerCase();
@@ -96,7 +100,7 @@ $('replay').onclick = () => {
   }, 1800);
 };
 function navigate(event) {
-  const page = ['#settings','#history'].includes(location.hash) ? location.hash.slice(1) : 'overview';
+  const page = ['#settings','#history','#live'].includes(location.hash) ? location.hash.slice(1) : 'overview';
   stop();
   count = demo.length;
   if (page === 'history') historyList();

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://api.flyitalyadsb.com https://api.adsbdb.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Overhead · Aircraft alerts</title>
@@ -24,6 +24,7 @@
   <a class="brand" href="#overview"><img src="./Overhead.ico" width="34" height="34" alt="">Overhead</a>
   <nav aria-label="Main">
     <a href="#overview"><svg><use href="#home"/></svg>Overview</a>
+    <a href="#live"><svg><use href="#plane"/></svg>Live alerts</a>
     <a href="#history"><svg><use href="#clock"/></svg>Flight history</a>
     <a href="#settings"><svg><use href="#gear"/></svg>Settings</a>
   </nav>
@@ -32,18 +33,46 @@
 <main class="wrap">
   <noscript>Enable JavaScript to explore flights, or download Overhead for Windows.</noscript>
   <p role="alert" id="error" hidden></p>
+  <div id="live-notice" class="card" role="status" hidden></div>
   <section id="overview">
     <div class="sky">
       <div class="hero">
         <span class="badge"><svg><use href="#pin"/></svg>Seattle, WA · Demo</span>
         <h1 tabindex="-1">What’s flying overhead?</h1>
         <p>Explore simulated flights with the same detection engine as Overhead for Windows.</p>
-        <div class="actions"><button class="primary" id="replay" disabled><svg><use href="#play"/></svg><span>Replay flights</span></button><a href="#settings" class="button">Change area</a></div>
+        <div class="actions"><a href="#live" class="button">Monitor live flights</a><button class="primary" id="replay" disabled><svg><use href="#play"/></svg><span>Replay flights</span></button><a href="#settings" class="button">Change area</a></div>
       </div>
     </div>
     <div class="strip"><span id="area">Loading detection engine…</span><span id="status" role="status"></span></div>
     <div class="section-title"><h2>Latest flights</h2><a href="#history">View history <svg><use href="#arrow"/></svg></a></div>
     <flight-list id="recent"></flight-list>
+  </section>
+  <section id="live" hidden>
+    <h1 tabindex="-1">Live alerts</h1>
+    <form id="live-form" class="card" autocomplete="off">
+      <h2>Monitor your airspace</h2>
+      <p>Keep this tab open. Your browser may pause checks if the tab or device sleeps. Closing or reloading stops monitoring. No alerts come from the Seattle demo.</p>
+      <p>Starting sends your coordinates and key directly to <a href="https://flyitalyadsb.com/">FlyItalyADSB</a> and encountered flight identifiers to <a href="https://www.adsbdb.com/">ADSBDB</a>. Neither the key nor raw coordinates are saved. Flight history and request limits are stored in this browser.</p>
+      <fieldset id="live-fields">
+        <legend>Monitoring location and filters</legend>
+        <button type="button" id="locate">Use my location</button>
+        <div class="fields">
+          <label>Latitude<input name="Lat" type="number" step="any" min="-90" max="90" required></label>
+          <label>Longitude<input name="Lon" type="number" step="any" min="-180" max="180" required></label>
+          <label>Radius (miles)<input name="Radius" type="number" min="0.1" max="50" step="0.1" value="2" required></label>
+          <label>Minimum altitude (ft)<input name="MinAlt" type="number" min="-1500" max="100000" value="0" required></label>
+          <label>Maximum altitude (ft)<input name="MaxAlt" type="number" min="-1500" max="100000" value="40000" required></label>
+        </div>
+        <label class="check"><input name="EstimatedCrossings" type="checkbox" checked>Include estimated crossings</label>
+        <label>FlyItalyADSB API key<input name="Key" type="password" autocomplete="off" spellcheck="false" required></label>
+        <p>For personal monitoring, enter the key authorized for your use of Overhead. Never share it. A distributed deployment must use <a href="https://flyitalyadsb.com/terms/">one key per product</a>, not a separate key per visitor.</p>
+      </fieldset>
+      <div class="actions"><button id="live-start" class="primary">Start monitoring</button><button type="button" id="live-stop" disabled>Stop monitoring</button><button type="button" id="live-notifications">Enable system notifications</button></div>
+      <p id="live-status" role="status">Monitoring stopped.</p><p id="live-delivery" role="status"></p>
+    </form>
+    <div class="section-title"><h2>Live flight history</h2><button id="live-clear" type="button">Clear visible flights</button></div>
+    <flight-list id="live-list"></flight-list>
+    <p>Flight data: <a href="https://flyitalyadsb.com/">FlyItalyADSB</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Coverage varies. Missing observations do not mean the sky is empty.</p>
   </section>
   <section id="history" hidden>
     <h1 tabindex="-1">Flight history</h1>
@@ -60,7 +89,7 @@
     <h1 tabindex="-1">Settings</h1>
     <form id="filters" class="card">
       <h2>Detection area</h2>
-      <p>Apply these filters to the Seattle demo. For live alerts at your location, use Overhead for Windows.</p>
+      <p>Apply these filters to the Seattle demo. For real aircraft, open <a href="#live">Live alerts</a>.</p>
       <div class="fields">
         <label>Radius (miles)<input name="Radius" required type="number" min="0.1" max="50" step="0.1"></label>
         <label>Minimum altitude (ft)<input name="MinAlt" required type="number" min="-1500" max="100000"></label>

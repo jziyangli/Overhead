@@ -14,6 +14,6 @@ subprocess.run([go, "build", "-trimpath", "-ldflags=-s -w", "-o", str(out/"overh
                cwd=root/"engine", env=dict(os.environ, GOOS="js", GOARCH="wasm"), check=True)
 shutil.copy(runtime, out)
 shutil.copy(root/"app/Overhead.ico", out)
-for name in ["index.html", "app.js", "style.css", "flight.svg", "worker.js", "sample.json"]:
+for name in ["index.html", "app.js", "live.js", "notifications.js", "style.css", "flight.svg", "worker.js", "sample.json"]:
     shutil.copy(root/"web"/name, out)
 print(out)
