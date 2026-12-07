@@ -8,6 +8,8 @@
 
 ## Features
 
+[Try the Seattle demo](https://jziyangli.github.io/Overhead/) or [learn how the web app works](docs/web.md). The demo runs the same detection engine on simulated observations and can open a Windows flight history file locally. Use the Windows app for live alerts.
+
 - **Choose your airspace.** Set a radius in miles and an altitude range in feet. Use Windows location, look up a U.S. address, or enter coordinates.
 - **Identify a flight.** See the airline, callsign, aircraft model, registration, altitude, distance and speed when available.
 - **Catch up later.** Browse the last 200 flights by date. Expand a flight to see more details and the evidence behind its route.

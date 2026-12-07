@@ -13,13 +13,8 @@ import (
 	"time"
 )
 
-type flight struct {
-	Title, Route, Aircraft, Position, Full, Time string
-	AircraftId, EncounterId, InferredOrigin      string
-	Callsign, Registration                       string
-	FromTrack                                    bool                    `json:",omitempty"`
-	ReportedOrigin                               *core.ReportedDeparture `json:",omitempty"`
-}
+type flight = core.Flight
+
 type message struct {
 	Kind   string
 	Status string
@@ -30,13 +25,7 @@ type command struct {
 	Lookup *departureRequest
 }
 
-func format(e core.Event) *flight {
-	l := strings.Split(e.Lines(), "\n")
-	id := core.Identity(e.Sample.Hex)
-	return &flight{Title: e.Title(), Route: l[0], Aircraft: l[1], Position: l[2], Full: e.Full(),
-		Time: e.Time.UTC().Format(time.RFC3339), AircraftId: id, EncounterId: id + ":" + e.Time.UTC().Format(time.RFC3339Nano),
-		InferredOrigin: e.Sample.InferredOrigin, Callsign: core.Clean(e.Sample.Flight), Registration: core.Clean(e.Sample.Reg), FromTrack: e.FromTrack}
-}
+func format(e core.Event) *flight { return core.FormatFlight(e) }
 
 // Presence and unsent/unacknowledged events are committed together, before delivery.
 // The UI acknowledges only after saving history. Replays use the same ID.

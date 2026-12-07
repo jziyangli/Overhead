@@ -1,0 +1,13 @@
+[
+  {"At":"2026-05-14T17:03:00Z","Aircraft":[{"hex":"a00000","flight":"SWA821","desc":"Boeing 737-800","lat":47.6252,"lon":-122.3321,"alt_baro":12000,"gs":314,"seen_pos":0}]},
+  {"At":"2026-05-14T17:03:10Z","Aircraft":[{"hex":"a00000","flight":"SWA821","desc":"Boeing 737-800","lat":47.6252,"lon":-122.3321,"alt_baro":12000,"gs":314,"seen_pos":0}]},
+  {"At":"2026-05-14T17:09:00Z","Aircraft":[{"hex":"a00001","flight":"ACA537","desc":"Airbus A220-300","lat":47.6442,"lon":-122.3321,"alt_baro":22600,"gs":380,"seen_pos":0}]},
+  {"At":"2026-05-14T17:15:00Z","Aircraft":[{"hex":"a00002","flight":"N524EX","desc":"Cessna 172 Skyhawk","lat":47.6122,"lon":-122.3321,"alt_baro":2300,"gs":103,"seen_pos":0}]},
+  {"At":"2026-05-14T17:21:00Z","Aircraft":[{"hex":"a00003","flight":"DAL492","desc":"Airbus A321neo","lat":47.6292,"lon":-122.3321,"alt_baro":14100,"gs":340,"seen_pos":0}]},
+  {"At":"2026-05-14T17:27:00Z","Aircraft":[{"hex":"a00004","flight":"QXE584","desc":"Embraer E175","lat":47.6152,"lon":-122.3321,"alt_baro":5300,"gs":206,"seen_pos":0}]},
+  {"At":"2026-05-14T17:33:00Z","Aircraft":[{"hex":"a00005","flight":"UAL832","desc":"Boeing 787-9","lat":47.6392,"lon":-122.3321,"alt_baro":32000,"gs":440,"seen_pos":0}]},
+  {"At":"2026-05-14T17:39:00Z","Aircraft":[{"hex":"a00006","flight":"JBU216","desc":"Airbus A320","lat":47.6322,"lon":-122.3321,"alt_baro":18700,"gs":350,"seen_pos":0}]},
+  {"At":"2026-05-14T17:41:00Z","Aircraft":[{"hex":"b00000","flight":"FFT961","desc":"Airbus A320neo","lat":47.5512,"lon":-122.3321,"alt_baro":9900,"gs":198,"track":0,"seen_pos":0}]},
+  {"At":"2026-05-14T17:43:00Z","Aircraft":[{"hex":"b00000","flight":"FFT961","desc":"Airbus A320neo","lat":47.6612,"lon":-122.3321,"alt_baro":9900,"gs":198,"track":0,"seen_pos":0}]},
+  {"At":"2026-05-14T17:45:00Z","Aircraft":[{"hex":"a00007","flight":"ASA328","desc":"Boeing 737 MAX 9","lat":47.6112,"lon":-122.3321,"alt_baro":8700,"gs":285,"seen_pos":0}]}
+]

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Overhead · Aircraft alerts</title>
+  <link rel="icon" href="./Overhead.ico">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 10 12 2l9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="m10 2-.7 2.4-2.5 1.4L4.4 5 2 9l1.9 1.8v2.4L2 15l2.4 4 2.4-.8 2.5 1.4L10 22h4l.7-2.4 2.5-1.4 2.4.8 2.4-4-1.9-1.8v-2.4L22 9l-2.4-4-2.4.8-2.5-1.4L14 2Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="plane" viewBox="0 0 24 24"><path d="M10.5 9V5c0-4 3-4 3 0v4l8 5v2l-8-2.4V19l2 1.5V22L12 21l-3.5 1v-1.5l2-1.5v-5.4l-8 2.4v-2Z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 3v18l14-9Z"/></symbol>
+</svg>
+<header><div class="wrap bar">
+  <a class="brand" href="#overview"><img src="./Overhead.ico" width="34" height="34" alt="">Overhead</a>
+  <nav aria-label="Main">
+    <a href="#overview"><svg><use href="#home"/></svg>Overview</a>
+    <a href="#history"><svg><use href="#clock"/></svg>Flight history</a>
+    <a href="#settings"><svg><use href="#gear"/></svg>Settings</a>
+  </nav>
+  <a class="button download" href="https://github.com/jziyangli/Overhead/releases/latest"><svg viewBox="0 0 20 20" class="windows"><path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/></svg>Get for Windows</a>
+</div></header>
+<main class="wrap">
+  <noscript>Enable JavaScript to explore flights, or download Overhead for Windows.</noscript>
+  <p role="alert" id="error" hidden></p>
+  <section id="overview">
+    <div class="sky">
+      <div class="hero">
+        <span class="badge"><svg><use href="#pin"/></svg>Seattle, WA · Demo</span>
+        <h1 tabindex="-1">What’s flying overhead?</h1>
+        <p>Explore simulated flights with the same detection engine as Overhead for Windows.</p>
+        <div class="actions"><button class="primary" id="replay" disabled><svg><use href="#play"/></svg><span>Replay flights</span></button><a href="#settings" class="button">Change area</a></div>
+      </div>
+    </div>
+    <div class="strip"><span id="area">Loading detection engine…</span><span id="status" role="status"></span></div>
+    <div class="section-title"><h2>Latest flights</h2><a href="#history">View history <svg><use href="#arrow"/></svg></a></div>
+    <flight-list id="recent"></flight-list>
+  </section>
+  <section id="history" hidden>
+    <h1 tabindex="-1">Flight history</h1>
+    <div class="card">
+      <div class="section-title"><div><h2 id="source">Seattle demo</h2><p id="caption">Simulated flights · May 14, 2026</p></div>
+      <div class="actions"><button id="reset" hidden>Close file</button><button id="open">Open history file</button></div></div>
+      <input hidden type="file" id="file" accept=".json">
+      <p>Open a Windows <code>history-v3.json</code> file from <code>%APPDATA%\Overhead</code>. It stays in this tab and is never uploaded.</p>
+    </div>
+    <label class="search">Search flights<input type="search" id="search" placeholder="Callsign, aircraft or registration"></label>
+    <flight-list id="all"></flight-list>
+  </section>
+  <section id="settings" hidden>
+    <h1 tabindex="-1">Settings</h1>
+    <form id="filters" class="card">
+      <h2>Detection area</h2>
+      <p>Apply these filters to the Seattle demo. For live alerts at your location, use Overhead for Windows.</p>
+      <div class="fields">
+        <label>Radius (miles)<input name="Radius" required type="number" min="0.1" max="50" step="0.1"></label>
+        <label>Minimum altitude (ft)<input name="MinAlt" required type="number" min="-1500" max="100000"></label>
+        <label>Maximum altitude (ft)<input name="MaxAlt" required type="number" min="-1500" max="100000"></label>
+      </div>
+      <label class="check"><input name="EstimatedCrossings" type="checkbox">Include estimated crossings</label>
+      <p>Estimates use two observations to identify a pass between checks.</p>
+      <div class="actions"><button class="primary" disabled id="apply">Apply detection area</button><button type="button" id="defaults">Restore defaults</button></div>
+    </form>
+    <div class="card"><label>App theme<select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
+  </section>
+</main>
+<footer class="wrap"><span>For personal use only. Unsuitable for navigation.</span><a href="https://github.com/jziyangli/Overhead">GitHub <span aria-hidden="true">↗</span></a></footer>
+</body></html>
