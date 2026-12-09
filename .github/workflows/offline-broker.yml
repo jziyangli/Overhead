@@ -1,0 +1,27 @@
+name: Offline observation broker
+on:
+  push:
+    paths: ['engine/labs/broker/**', 'engine/internal/core/**', 'engine/go.mod', '.github/workflows/offline-broker.yml']
+  pull_request:
+    paths: ['engine/labs/broker/**', 'engine/internal/core/**', 'engine/go.mod', '.github/workflows/offline-broker.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic-lab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine/labs/broker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache-dependency-path: engine/labs/broker/go.sum
+      - run: go mod download
+      - run: go test -mod=readonly -race -count=1 ./... && go vet -mod=readonly ./...
+        env:
+          GOPROXY: 'off'
+          CGO_ENABLED: '1'
