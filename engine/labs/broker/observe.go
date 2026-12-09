@@ -20,6 +20,7 @@ func (b *broker) observe(ctx context.Context, client string, q request) (reply, 
 	parent := cell.Parent(8)
 	key := fmt.Sprintf("%s:%d:%s", q.Cell, q.Band, q.Purpose)
 	var generation int
+	var selected *cacheHead
 	r, err := b.transaction(ctx, func(tx *sql.Tx, n int64) (reply, error) {
 		if _, err := tx.Exec(`DELETE FROM sessions WHERE expires<=?`, n); err != nil {
 			return reply{}, err
@@ -64,11 +65,12 @@ func (b *broker) observe(ctx context.Context, client string, q request) (reply, 
 		if active && (wait > 0 || (head != 0 && all == 1)) {
 			return state(429, "api_limited", max(wait, 1000)), nil
 		}
-		hit, err := cached(tx, q, cell, n)
+		selected, err = cached(tx, q, cell, n)
 		if err != nil {
 			return reply{}, err
 		}
-		if hit.Code == 0 {
+		var hit reply
+		if selected == nil {
 			// A fenced generation identifies the only worker allowed to publish.
 			var lease int64
 			err = tx.QueryRow(`SELECT lease FROM heads WHERE parent=? AND band=?`, parent.ToToken(), q.Band).Scan(&lease)
@@ -118,17 +120,35 @@ func (b *broker) observe(ctx context.Context, client string, q request) (reply, 
 		}
 		return hit, nil
 	})
-	if err != nil || generation == 0 {
+	if err != nil || r.Code != 0 {
 		return r, err
+	}
+	if selected != nil {
+		return b.deliver(ctx, q, selected, nil)
 	}
 	// Once reserved, the bounded shared refresh can benefit other waiters even
 	// if the first client disconnects. Never hold a SQLite transaction over I/O.
 	work, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
 	snap, fetchErr := b.fetch(work, fetchCircle(parent, q.Band))
+	return b.publish(ctx, q, cell, generation, snap, fetchErr)
+}
+
+func (b *broker) publish(ctx context.Context, q request, cell s2.CellID, generation int, snap core.Snapshot, fetchErr error) (reply, error) {
+	parent := cell.Parent(8)
+	var raw []byte
+	if fetchErr == nil {
+		var err error
+		raw, err = json.Marshal(snap)
+		if err != nil {
+			return reply{}, fmt.Errorf("encode provider snapshot: %w", err)
+		}
+	}
+	var selected *cacheHead
+	var loaded *core.Snapshot
 	publish, stop := context.WithTimeout(context.Background(), 2*time.Second)
 	defer stop()
-	return b.transaction(publish, func(tx *sql.Tx, n int64) (reply, error) {
+	r, err := b.transaction(publish, func(tx *sql.Tx, n int64) (reply, error) {
 		var cooldown int64
 		var he core.HTTPError
 		if errors.As(fetchErr, &he) && (he.Code == 429 || he.Code == 403 || he.Code == 401) {
@@ -165,22 +185,26 @@ func (b *broker) observe(ctx context.Context, client string, q request) (reply, 
 		if at == previous {
 			// Equal source time is not a new observation, even if a duplicate
 			// response carries different rows.
-			hit, err := cached(tx, q, cell, n)
-			if err == nil && hit.Code == 0 {
+			var err error
+			selected, err = cached(tx, q, cell, n)
+			if err == nil && selected == nil {
 				return state(503, "no_new_observation", 1000), nil
 			}
-			return hit, err
-		}
-		raw, err := json.Marshal(snap)
-		if err != nil {
 			return reply{}, err
 		}
 		if len(raw) > 8<<20 {
 			return state(503, "oversize_snapshot", 1000), nil
 		}
-		if _, err = tx.Exec(`UPDATE heads SET at=?,published=generation,payload=? WHERE parent=? AND band=?`, at, raw, parent.ToToken(), q.Band); err != nil {
+		ns := snap.At.UnixNano()
+		if _, err := tx.Exec(`UPDATE heads SET at=?,source_ns=?,published=generation,payload=? WHERE parent=? AND band=?`, at, ns, raw, parent.ToToken(), q.Band); err != nil {
 			return reply{}, err
 		}
-		return present(q, snap, parent.ToToken(), q.Band, generation, footprint(cell, q.Band), n), nil
+		selected = &cacheHead{parent: parent.ToToken(), band: q.Band, published: generation, at: at, chosenAt: n, sourceNS: sql.NullInt64{Int64: ns, Valid: true}}
+		loaded = &snap
+		return reply{}, nil
 	})
+	if err != nil || r.Code != 0 {
+		return r, err
+	}
+	return b.deliver(ctx, q, selected, loaded)
 }

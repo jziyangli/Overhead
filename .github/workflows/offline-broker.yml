@@ -25,3 +25,12 @@ jobs:
         env:
           GOPROXY: 'off'
           CGO_ENABLED: '1'
+      - name: Gate conditional-poll allocations for a dense region
+        shell: bash
+        env:
+          GOPROXY: 'off'
+          CGO_ENABLED: '1'
+        run: |
+          set -euo pipefail
+          go test -mod=readonly -run '^$' -bench '^BenchmarkWarmPoll/unchanged/2048$' -benchmem -benchtime=64x -cpu=1 -count=1 . | tee "$RUNNER_TEMP/broker-bench.txt"
+          awk '/^BenchmarkWarmPoll\/unchanged\/2048/ {for(i=2;i<=NF;i++) if($i=="B/op"){seen++; if($(i-1)>65536) over=1}} END{if(!seen || over){print "Missing result or exceeded 64 KiB per conditional poll"; exit 1}}' "$RUNNER_TEMP/broker-bench.txt"

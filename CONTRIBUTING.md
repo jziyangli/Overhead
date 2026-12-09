@@ -29,6 +29,17 @@ $version = .\installer\Get-Version.ps1
 
 For a clean custom publish destination, pass a new directory to `Build-MSI.ps1 -PublishDirectory`. Keep the engine and frontend from the same build.
 
+## Backend and database changes
+
+The [offline broker checks](engine/labs/broker/README.md#engineering-gates) are the minimum regression suite for the shared feed. A change to a hot query, schema, cache key, limit or queue policy should include:
+
+- **A workload and a bound:** name the access pattern, expected cardinality, bytes, in-flight work, deadline and overload response. Show the query plan or partition/row keys used. A global scan filtered to one region is not a bounded lookup.
+- **Transaction boundaries:** keep provider calls, payload encoding/decoding and filtering outside the writer transaction. Keep quota reservation and refresh ownership atomic; publish conditionally; a later generation must not be returned under an earlier version.
+- **Rollout and recovery:** version persisted changes, test migration from the preceding format with populated records, reject unknown formats, and document backup/rollback. Do not recover from a database error by starting with empty usage, tickets or history.
+- **Evidence:** run race tests and vet; record dense and sparse benchmark inputs, before/after costs, and repeated results. Measure conditional polls separately from full responses; publish p95/p99 for representative concurrency. Investigate regressions rather than raising a CI budget to make a run pass.
+
+The [Azure rollout gates](docs/azure-observation-cache.md#production-performance-gate) additionally require representative load and fault tests against Azure services at an approved cost. A passing SQLite test or microbenchmark is not production sign-off.
+
 ## Preparing a release
 
 For the automated path, open [Build Windows MSI](https://github.com/jziyangli/Overhead/actions/workflows/windows-build.yml), choose **Run workflow** on **main**, and select patch, minor or major. Leave **Publish** unchecked for a preview with a downloadable installer and notes in the run summary. Check it to authorize public release after the tests, clean install and upgrade pass. No separate tag push or local build is required.

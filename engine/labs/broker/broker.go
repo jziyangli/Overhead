@@ -4,7 +4,6 @@ package main
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -20,12 +19,13 @@ import (
 )
 
 const (
-	minute     = int64(60_000)
-	queueTTL   = 2 * minute
-	sessionTTL = 2 * minute
-	leaseMS    = int64(8_000)
-	liveMS     = int64(10_000)
-	advisoryMS = int64(90_000)
+	minute      = int64(60_000)
+	queueTTL    = 2 * minute
+	sessionTTL  = 2 * minute
+	leaseMS     = int64(8_000)
+	liveMS      = int64(10_000)
+	advisoryMS  = int64(90_000)
+	maxInFlight = 64 // Per replica; the durable per-client admission limits are separate.
 )
 
 type limits struct {
@@ -95,6 +95,7 @@ type broker struct {
 	limits limits
 	now    func() time.Time
 	fetch  source
+	slots  chan struct{}
 }
 
 const schema = `
@@ -129,25 +130,68 @@ func openBroker(path string, l limits, clock func() time.Time, fetch source) (*b
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	if _, err = db.Exec(schema); err == nil {
-		settings := fmt.Sprintf("%d:%d:%d:%d:%d", l.API, l.PerClient, l.Provider, l.Monthly, l.Queue)
-		_, err = db.Exec(`INSERT INTO policy(id,settings) VALUES(1,?) ON CONFLICT(id) DO NOTHING`, settings)
-		var saved string
-		if err == nil {
-			err = db.QueryRow(`SELECT settings FROM policy WHERE id=1`).Scan(&saved)
-		}
-		if err == nil && settings != saved {
-			err = errors.New("lab database has different limits; use the same policy for all replicas or a new database")
-		}
-	}
-	if err != nil {
+	if err := initializeDB(db, l); err != nil {
 		db.Close()
 		return nil, err
 	}
-	return &broker{db, l, clock, fetch}, nil
+	return &broker{db: db, limits: l, now: clock, fetch: fetch, slots: make(chan struct{}, maxInFlight)}, nil
 }
 
-// BEGIN IMMEDIATE serializes short decisions across database connections, not provider I/O.
+func initializeDB(db *sql.DB, l limits) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var version int
+	if err := tx.QueryRow(`PRAGMA user_version`).Scan(&version); err != nil {
+		return err
+	}
+	settings := fmt.Sprintf("%d:%d:%d:%d:%d", l.API, l.PerClient, l.Provider, l.Monthly, l.Queue)
+	switch version {
+	case 0:
+		// Version zero is the original unversioned lab database, or an empty file.
+		var existing bool
+		if err := tx.QueryRow(`SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*')`).Scan(&existing); err != nil {
+			return err
+		}
+		if !existing {
+			if _, err := tx.Exec(schema); err != nil {
+				return err
+			}
+			if _, err := tx.Exec(`INSERT INTO policy(id,settings) VALUES(1,?)`, settings); err != nil {
+				return err
+			}
+		} else {
+			var tables int
+			if err := tx.QueryRow(`SELECT count(*) FROM sqlite_schema WHERE type='table' AND name IN ('policy','usage','monthly','sessions','waiting','heads')`).Scan(&tables); err != nil {
+				return err
+			}
+			if tables != 6 {
+				return errors.New("unrecognized or incomplete broker database; existing data not migrated")
+			}
+		}
+		if _, err := tx.Exec(`ALTER TABLE heads ADD COLUMN source_ns INTEGER;
+			CREATE INDEX heads_lookup ON heads(parent,band,at,published,source_ns) WHERE payload IS NOT NULL;
+			CREATE INDEX waiting_expiry ON waiting(expires);
+			PRAGMA user_version=1`); err != nil {
+			return err
+		}
+	case 1:
+	default:
+		return fmt.Errorf("unsupported broker database schema version %d (supported: 1)", version)
+	}
+	var saved string
+	if err := tx.QueryRow(`SELECT settings FROM policy WHERE id=1`).Scan(&saved); err != nil {
+		return err
+	}
+	if settings != saved {
+		return errors.New("lab database has different limits; use the same policy for all replicas or a new database")
+	}
+	return tx.Commit()
+}
+
+// BEGIN IMMEDIATE serializes short decisions across database connections, not provider I/O or JSON processing.
 func (b *broker) transaction(ctx context.Context, f func(*sql.Tx, int64) (reply, error)) (reply, error) {
 	tx, err := b.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -285,72 +329,4 @@ func providerWait(tx *sql.Tx, l limits, n int64, reserveForQueue bool) (int64, e
 		wait = max(wait, reset.UnixMilli()-n)
 	}
 	return max(wait, cooldown-n), nil
-}
-func cached(tx *sql.Tx, r request, cell s2.CellID, n int64) (reply, error) {
-	parent := cell.Parent(8)
-	candidates := append([]s2.CellID{parent}, parent.AllNeighbors(8)...)
-	args := make([]any, 0, len(candidates)+2)
-	for _, id := range candidates {
-		args = append(args, id.ToToken())
-	}
-	ttl := liveMS
-	if r.Purpose == "advisory" {
-		ttl = advisoryMS
-	}
-	args = append(args, r.Band, n-ttl)
-	rows, err := tx.Query(`SELECT parent,band,at,published,payload FROM heads WHERE parent IN (?`+strings.Repeat(",?", len(candidates)-1)+`) AND band>=? AND at>=? AND payload IS NOT NULL ORDER BY at DESC,parent,band`, args...)
-	if err != nil {
-		return reply{}, err
-	}
-	defer rows.Close()
-	want := footprint(cell, r.Band)
-	for rows.Next() {
-		var p string
-		var band, seq int
-		var at int64
-		var raw []byte
-		if err = rows.Scan(&p, &band, &at, &seq, &raw); err != nil {
-			return reply{}, err
-		}
-		if at > n || !covers(fetchCircle(s2.CellIDFromToken(p), band), want) {
-			continue
-		}
-		var snap core.Snapshot
-		if err = json.Unmarshal(raw, &snap); err != nil {
-			return reply{}, err
-		}
-		if snap.At.UnixMilli() != at || snap.Aircraft == nil {
-			return reply{}, errors.New("inconsistent cached snapshot")
-		}
-		return present(r, snap, p, band, seq, want, n), nil
-	}
-	return reply{}, rows.Err()
-}
-func present(r request, snap core.Snapshot, parent string, band, seq int, want circle, n int64) reply {
-	v := fmt.Sprintf("%s:%d:%s:%s:%d:%d", r.Cell, r.Band, r.Purpose, parent, band, snap.At.UnixNano())
-	served := time.UnixMilli(n).UTC()
-	out := reply{Code: 200, State: "live", Source: "synthetic", Version: v, Stream: fmt.Sprintf("%s:%d", parent, band), Sequence: seq, ServedAt: &served}
-	if r.Purpose == "advisory" {
-		out.State = "advisory"
-	}
-	if r.Last == v {
-		out.State = "unchanged"
-		return out
-	}
-	ac := make([]core.Aircraft, 0, len(snap.Aircraft))
-	for _, a := range snap.Aircraft {
-		if a.Lat == nil || a.Lon == nil || math.Abs(*a.Lat) > 90 || math.Abs(*a.Lon) > 180 || core.Distance(want.Lat, want.Lon, *a.Lat, *a.Lon) > want.Miles {
-			continue
-		}
-		if r.Purpose == "monitor" && (a.SeenPos == nil || *a.SeenPos < 0 || *a.SeenPos+float64(n-snap.At.UnixMilli())/1000 > 30) {
-			continue
-		}
-		ac = append(ac, a)
-	}
-	out.Snapshot = &core.Snapshot{At: snap.At, Aircraft: ac}
-	if r.Purpose == "advisory" {
-		out.Advisory = out.Snapshot
-		out.Snapshot = nil
-	}
-	return out
 }

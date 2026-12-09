@@ -16,6 +16,7 @@ Overhead is a personal Windows 11 tray application for timely aircraft notificat
 * Prioritize detecting flights that pass closest to directly overhead when request limits force a trade-off. Edge grazes have lower priority. Measure recall and latency by closest observed horizontal distance, including the inner quarter of the configured radius, alongside total recall, false positives, duplicates and request cost. Keep the same evidence requirements for all alerts.
 * Persist encounter identity and pending delivery before emitting events. Persist history and its duplicate ledger before acknowledgment. Protect against retries, crashes, outages, sleep, clock changes and storage failures. Explain failures and preserve recoverable data. Use UTF-8 throughout IPC and persistence.
 * Protect credentials and locations in storage, diagnostics, URLs and test artifacts. Prefer free services with demonstrated coverage. Obtain approval before incurring charges or buying subscriptions.
+* For backend or database changes, follow the [broker engineering gates](CONTRIBUTING.md#backend-and-database-changes): prove bounded work, quota correctness, upgrade compatibility and performance with repeatable evidence. Offline results do not establish Azure capacity.
 
 ## Development and release
 

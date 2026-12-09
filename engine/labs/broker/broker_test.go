@@ -23,7 +23,7 @@ func clockAt(t time.Time) *labClock     { c := new(labClock); c.ms.Store(t.UnixM
 func (c *labClock) now() time.Time      { return time.UnixMilli(c.ms.Load()).UTC() }
 func (c *labClock) add(d time.Duration) { c.ms.Add(d.Milliseconds()) }
 func foreverish() *labClock             { return clockAt(time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)) }
-func lab(t *testing.T, path string, l limits, c *labClock, f source) *broker {
+func lab(t testing.TB, path string, l limits, c *labClock, f source) *broker {
 	t.Helper()
 	if f == nil {
 		f = func(context.Context, circle) (core.Snapshot, error) {
@@ -224,6 +224,7 @@ func TestIngressAndPerClientLimitAlsoApplyToCacheHits(t *testing.T) {
 		if r.err != nil || r.State != want || (i > 0 && (r.Code != 429 || r.Retry != minute)) {
 			t.Fatal(r)
 		}
+
 	}
 	r := post(s.URL, "other", q)
 	if r.err != nil || r.Code != 200 {
@@ -233,6 +234,50 @@ func TestIngressAndPerClientLimitAlsoApplyToCacheHits(t *testing.T) {
 	r = post(s.URL, "fast", q)
 	if r.err != nil || r.Code != 200 {
 		t.Fatal(r)
+	}
+}
+
+func TestReplicaOverloadDoesNotSpendQuotaOrCreateTickets(t *testing.T) {
+	c := foreverish()
+	started, release := make(chan struct{}), make(chan struct{})
+	b := lab(t, filepath.Join(t.TempDir(), "load.db"), limits{100, 10, 10, 50, 5}, c, func(ctx context.Context, _ circle) (core.Snapshot, error) {
+		close(started)
+		select {
+		case <-release:
+			return core.Snapshot{At: c.now(), Aircraft: []core.Aircraft{}}, nil
+		case <-ctx.Done():
+			return core.Snapshot{}, ctx.Err()
+		}
+	})
+	b.slots = make(chan struct{}, 1)
+	s := httptest.NewServer(b)
+	defer s.Close()
+	q := query(47.6062, -122.3321)
+	done := make(chan httpResult, 1)
+	go func() { done <- post(s.URL, "first", q) }()
+	select {
+	case <-started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("first request never reached provider")
+	}
+	r := post(s.URL, "second", q)
+	close(release)
+	if r.err != nil {
+		t.Fatal(r.err)
+	}
+	expect(t, r.reply, 503, "replica_busy")
+	if r.Retry != 1000 || r.Ticket != 0 {
+		t.Fatal(r)
+	}
+	if first := <-done; first.err != nil || first.State != "live" {
+		t.Fatal(first)
+	}
+	var traffic, tickets int
+	if err := b.db.QueryRow(`SELECT (SELECT count(*) FROM usage WHERE who='second'), (SELECT count(*) FROM waiting)`).Scan(&traffic, &tickets); err != nil || traffic != 0 || tickets != 0 {
+		t.Fatal(traffic, tickets, err)
+	}
+	if next := post(s.URL, "second", q); next.err != nil || next.State != "live" {
+		t.Fatal(next)
 	}
 }
 

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -44,7 +45,15 @@ func (b *broker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		send(w, state(400, "invalid_lab_client", 0))
 		return
 	}
-	ctx := r.Context()
+	select {
+	case b.slots <- struct{}{}:
+		defer func() { <-b.slots }()
+	default:
+		send(w, state(503, "replica_busy", 1000))
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+	defer cancel()
 	out, err := b.ingress(ctx, id)
 	if err == nil && out.Code == 0 {
 		switch {
@@ -75,6 +84,13 @@ func (b *broker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err != nil {
+		if errors.Is(err, context.Canceled) {
+			return
+		}
+		if errors.Is(err, context.DeadlineExceeded) {
+			send(w, state(503, "request_timeout", 1000))
+			return
+		}
 		log.Printf("offline broker storage/encoding failure: %v", err)
 		out = state(503, "storage_unavailable", 1000)
 	}
