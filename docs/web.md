@@ -41,4 +41,6 @@ Open http://127.0.0.1:8000/Overhead/ and rebuild after changes. Run `go test ./.
 
 ## Future shared observations
 
+See the [proposed shared-key Azure backend and cache](azure-observation-cache.md) for the geographic reuse rule, API and database layout, freshness classes, provider budget and rollout gates. This is a proposal, not the current browser data path.
+
 Keep shared observations separate from private histories. An opt-in service should ingest only licensed telemetry with observation time, ingestion time, source, attribution, identity and position quality. Validate and deduplicate reports, preserve source-specific expiration and deletion requirements, and distinguish historical queries from current coverage. Never treat a missing region as an empty sky. Clients can consume chronological snapshots and apply their own filters, encounter tracking and notification policy locally. Do not upload the user's monitoring center, provider credentials, alert ledger or private Windows history. Review provider redistribution rights, location privacy, authentication, abuse prevention and hosting costs before enabling any service.
