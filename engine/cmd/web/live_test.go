@@ -13,6 +13,31 @@ import (
 	"overhead/internal/core"
 )
 
+func TestLiveAppliedWindowsDetectionSettings(t *testing.T) {
+	zero := 0.0
+	in := liveStart{Lat: &zero, Lon: &zero, Key: "fixture", Filters: filters{Radius: 2, MaxAlt: 4000},
+		Options: &liveOptions{AGL: true, IncludeUnknown: true, Elevation: 1500, Interval: 35, Reentry: 12}}
+	s, err := startLive(in, core.NewClient())
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := core.Aircraft{Hex: "abcdef", Lat: &zero, Lon: &zero, SeenPos: &zero}
+	if _, ok := core.Qualify(s.config, a); !ok {
+		t.Fatal("enabled unknown-altitude option did not reach detector")
+	}
+	a.Baro = json.RawMessage("5100")
+	if hit, ok := core.Qualify(s.config, a); !ok || *hit.Alt != 3600 || hit.AltBasis != "above site (est.)" {
+		t.Fatal("site elevation not applied to qualifying flight")
+	}
+	if core.DesiredInterval(s.config, core.Snapshot{}) != 35*time.Second || s.config.Reentry != 12 {
+		t.Fatal("scheduler did not receive fixed target or re-entry settings")
+	}
+	in.Options.Interval = 0
+	if _, err := startLive(in, core.NewClient()); err == nil {
+		t.Fatal("invalid data settings accepted")
+	}
+}
+
 func TestLiveReservesBeforeRequestAndRestoresEncounter(t *testing.T) {
 	now := time.Now().UTC()
 	var calls atomic.Int32

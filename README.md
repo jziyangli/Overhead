@@ -8,7 +8,7 @@
 
 ## Features
 
-[Open the web app](https://jziyangli.github.io/Overhead/). Replay the keyless Seattle demo, open a Windows history file locally, or select **Live alerts** to monitor with the same Go detection engine while the tab is open. Web monitoring requires a FlyItalyADSB key authorized for your deployment. Use the Windows tray app for background monitoring without an open tab. [Web setup and privacy](docs/web.md)
+[Open the web app](https://jziyangli.github.io/Overhead/). As on Windows, set up **Monitoring location** and **Aircraft data** in **Settings**, pause or resume on **Overview**, and review encounters in **Flight history**. Web monitoring needs an open tab and an authorized FlyItalyADSB key. For a keyless walkthrough, [try the Seattle demo](https://jziyangli.github.io/Overhead/#demo). Use the Windows tray app for background monitoring. [Web setup and privacy](docs/web.md)
 
 - **Choose your airspace.** Set a radius in miles and an altitude range in feet. Use Windows location, look up a U.S. address, or enter coordinates.
 - **Identify a flight.** See the airline, callsign, aircraft model, registration, altitude, distance and speed when available.

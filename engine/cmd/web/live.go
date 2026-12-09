@@ -13,8 +13,15 @@ type liveStart struct {
 	Lat, Lon *float64
 	Key      string
 	Filters  filters
+	Options  *liveOptions
 	Tracker  core.Tracker
 	Quota    liveQuota
+}
+
+type liveOptions struct {
+	AGL, IncludeUnknown, Adaptive bool
+	Elevation                     float64
+	Interval, Reentry             int
 }
 
 // Only accounting and cooldowns go into origin-wide quota storage, never the key or location.
@@ -50,6 +57,10 @@ func startLive(in liveStart, client *core.Client) (*liveSession, error) {
 	c.Lat, c.Lon, c.Configured = *in.Lat, *in.Lon, true
 	c.Provider, c.APIKey, c.Interval = "flyitalyadsb.com", in.Key, 15
 	c.Radius, c.MinAlt, c.MaxAlt, c.EstimatedCrossings = in.Filters.Radius, in.Filters.MinAlt, in.Filters.MaxAlt, in.Filters.EstimatedCrossings
+	if o := in.Options; o != nil {
+		c.AGL, c.Elevation, c.IncludeUnknown = o.AGL, o.Elevation, o.IncludeUnknown
+		c.Adaptive, c.Interval, c.Reentry = o.Adaptive, o.Interval, o.Reentry
+	}
 	if err := c.Validate(); err != nil {
 		return nil, err
 	}

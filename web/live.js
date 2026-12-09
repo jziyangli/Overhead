@@ -18,9 +18,6 @@ function history() {
   }
   return h;
 }
-function display(h) {
-  $('live-list').show(h.flights, true, 'No live encounters recorded.');
-}
 function fresh(f) {
   const age = Date.now() - Date.parse(f.Time);
   return age >= -30000 && age < 60000;
@@ -33,15 +30,14 @@ async function areaId(lat, lon) {
   return Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, '0')).join('');
 }
 
-export function initializeLive() {
-  const form = $('live-form'), fields = form.elements;
-  const status = text => { $('live-status').textContent = text; };
+export function initializeLive({showFlights, status, running, report, notificationsEnabled, openHistory}) {
+  const display = h => showFlights(h.flights);
   const delivery = text => { $('live-delivery').textContent = text; };
-  let active, registration, locationRequest = 0, noticeExpiry, resumed = 0;
+  let active, registration, noticeExpiry, resumed = 0, clearActive;
   const banners = [];
   function refreshHistory() {
     try { display(history()); }
-    catch { status('Cannot read live history. The saved data has not been replaced.'); }
+    catch { report('Cannot read live history. The saved data has not been replaced.'); }
   }
   refreshHistory();
   window.addEventListener('storage', e => { if (e.key === historyKey) refreshHistory(); });
@@ -53,75 +49,65 @@ export function initializeLive() {
     delivery(state === 'granted' ? 'System notifications allowed.' :
       state === 'denied' ? 'System notifications blocked in browser settings. Alerts still appear here.' :
       state === 'unavailable' ? 'System notifications unavailable in this browser. Alerts still appear here.' :
-      'In-page alerts only. Enable system notifications to also receive a banner.');
+      'In-page alerts only. Select Allow browser notifications to also receive a banner.');
   }
   deliveryState();
+  window.addEventListener('focus', deliveryState);
   $('live-notifications').onclick = async () => {
     try { await Notification.requestPermission(); deliveryState(); }
     catch { delivery('Could not request notification permission. Alerts still appear here.'); }
   };
   navigator.serviceWorker?.addEventListener('message', e => {
-    if (e.data === 'overhead:live-history') location.hash = 'live';
+    if (e.data === 'overhead:live-history') openHistory();
   });
-  async function notify(f, run) {
-    const current = () => fresh(f) && Date.parse(f.Time) >= resumed && active === run;
+  async function notify(f, run, test = false) {
+    const current = () => test || (notificationsEnabled() && fresh(f) && Date.parse(f.Time) >= resumed && active === run);
     if (!current()) return;
-    $('live-notice').textContent = 'Live · ' + f.Title + '\n' + body(f);
+    const text = test ? 'SEA → LAX (example)\n' + body(f) : body(f);
+    $('live-notice').textContent = f.Title + '\n' + text;
     $('live-notice').hidden = false;
     clearTimeout(noticeExpiry);
     noticeExpiry = setTimeout(() => { $('live-notice').hidden = true; }, Math.min(Date.parse(f.Time) - Date.now() + 60000, 60000));
-    if (!systemSupported || Notification.permission !== 'granted') return;
+    if (!systemSupported || Notification.permission !== 'granted') {
+      if (test) delivery('Test displayed in this tab only. System notifications are not allowed in this browser.');
+      return;
+    }
     try {
       registration ??= navigator.serviceWorker.register('./notifications.js').then(() => navigator.serviceWorker.ready);
       const sw = await registration;
       if (!current()) return;
       const now = performance.now();
       while (banners.length && now - banners[0] >= 15000) banners.shift();
-      const silent = banners.length >= 3;
-      if (!silent) banners.push(now);
-      await sw.showNotification(f.Title, {body:body(f), icon:'./Overhead.ico', tag:f.EncounterId, ...(silent && {silent:true})});
+      const silent = !test && banners.length >= 3;
+      if (!silent && !test) banners.push(now);
+      await sw.showNotification(f.Title, {body:text, icon:'./Overhead.ico', tag:f.EncounterId, ...(silent && {silent:true})});
+      if (test) delivery('Test sent. Your browser and operating system control whether a banner appears.');
     } catch {
       registration = null;
-      delivery('System notification could not be displayed. The encounter is in live history.');
+      delivery(test ? 'The browser could not display the test notification.' : 'System notification could not be displayed. The encounter is in Flight history.');
     }
   }
 
-  $('locate').onclick = () => {
-    if (!navigator.geolocation) { status('Device location unavailable. Enter coordinates instead.'); return; }
-    const id = ++locationRequest;
-    status('Requesting device location…');
-    navigator.geolocation.getCurrentPosition(({coords}) => {
-      if (id !== locationRequest) return;
-      fields.Lat.value = coords.latitude;
-      fields.Lon.value = coords.longitude;
-      status('Location ready. Nothing is sent until you start monitoring.');
-    }, () => {
-      if (id === locationRequest) status('Location unavailable or not permitted. Enter coordinates instead.');
-    }, {timeout:15000, maximumAge:0});
-  };
-  function controls(running) {
-    $('live-fields').disabled = $('live-start').disabled = $('live-clear').disabled = running;
-    $('live-stop').disabled = !running;
+  $('test-notification').onclick = () => void notify({Title:'Test · Alaska Airlines AS123', Aircraft:'Boeing 737-900 · N123XX',
+    Position:'1.2 mi · 7,500 ft · 280 kt', Time:new Date().toISOString(), EncounterId:'overhead:test'}, null, true);
+  const supported = Boolean(navigator.locks && crypto.subtle);
+  function cleared(h) {
+    const next = {...h, flights:[], pending:[]};
+    localStorage.setItem(historyKey, JSON.stringify(next));
+    display(next);
+    $('live-notice').hidden = true;
+    return next;
   }
-  if (!navigator.locks || !crypto.subtle) {
-    $('live-start').disabled = $('live-clear').disabled = true;
-    status('Live monitoring needs a secure browser with Web Locks support.');
-    return;
-  }
-  $('live-clear').onclick = async () => {
+  async function clearHistory() {
     try {
+      if (!supported) throw Error();
+      if (clearActive) { clearActive(); return; }
       await navigator.locks.request(lockName, {ifAvailable:true}, lock => {
-        if (!lock) { status('Stop the active live tab before clearing visible flights.'); return; }
-        const h = history();
-        h.flights = [];
-        h.pending = [];
-        localStorage.setItem(historyKey, JSON.stringify(h));
-        display(h);
-        $('live-notice').hidden = true;
-        status('Visible live history cleared. Duplicate protection is retained.');
+        if (!lock) { report('Clear history in the tab that is monitoring.'); return; }
+        cleared(history());
       });
-    } catch { status('Could not clear live history. Check browser storage.'); }
-  };
+    } catch { report('Could not clear flight history. Check browser storage.'); }
+  }
 
   async function monitor(run, input) {
     const area = await areaId(input.Lat, input.Lon);
@@ -134,6 +120,7 @@ export function initializeLive() {
     input.Tracker = h.area === area ? h.tracker : {};
     input.Quota = quota ?? {};
     const worker = new Worker('./worker.js');
+    clearActive = () => { h = cleared(h); };
     function finishDelivery(enriched = []) {
       if (!h.pending.length) return;
       const byId = new Map(enriched.map(f => [f.EncounterId, f]));
@@ -203,34 +190,27 @@ export function initializeLive() {
       input.Key = '';
     });
   }
-  form.onsubmit = async event => {
-    event.preventDefault();
+  async function start(input) {
+    if (!supported) { report('Monitoring needs a secure browser with Web Locks support.'); return; }
     if (active) return;
-    if (fields.MinAlt.valueAsNumber > fields.MaxAlt.valueAsNumber) {
-      status('Minimum altitude must not exceed maximum altitude.'); fields.MinAlt.focus(); return;
-    }
     const run = new AbortController();
     active = run;
-    locationRequest++;
-    controls(true);
+    running(true);
     $('live-notice').hidden = true;
     status('Starting live monitoring…');
     try {
       await navigator.locks.request(lockName, {ifAvailable:true}, async lock => {
         if (!lock) throw Error('Another Overhead tab is already monitoring.');
         if (run.signal.aborted) return;
-        const input = {Lat:fields.Lat.valueAsNumber, Lon:fields.Lon.valueAsNumber, Key:fields.Key.value.trim(),
-          Filters:{Radius:fields.Radius.valueAsNumber, MinAlt:fields.MinAlt.valueAsNumber,
-            MaxAlt:fields.MaxAlt.valueAsNumber, EstimatedCrossings:fields.EstimatedCrossings.checked}};
-        fields.Key.value = '';
         await monitor(run, input);
       });
-      status('Monitoring stopped.');
+      status('Monitoring paused.');
     } catch (e) {
-      status(e instanceof SyntaxError ? 'Damaged live storage. Monitoring stopped without replacing it.' :
-        e instanceof DOMException ? 'Live monitoring unavailable. Check browser permissions and storage.' : e.message);
-    } finally { active = null; controls(false); }
-  };
-  $('live-stop').onclick = () => active?.abort();
-  window.addEventListener('pagehide', () => { locationRequest++; active?.abort(); fields.Key.value = ''; });
+      const message = e instanceof SyntaxError ? 'Damaged live storage. Monitoring stopped without replacing it.' :
+        e instanceof DOMException ? 'Live monitoring unavailable. Check browser permissions and storage.' : e.message;
+      status(message); report(message);
+    } finally { clearActive = null; active = null; running(false); }
+  }
+  window.addEventListener('pagehide', () => active?.abort());
+  return {start, stop:() => active?.abort(), clearHistory};
 }

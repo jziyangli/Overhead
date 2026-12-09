@@ -11,7 +11,7 @@ self.addEventListener('notificationclick', event => {
         return;
       }
     }
-    url.hash = 'live';
+    url.hash = 'history';
     await self.clients.openWindow(url.href);
   })());
 });
