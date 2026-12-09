@@ -8,3 +8,4 @@ TestResults/
 /dist/
 /msi/
 __pycache__/
+*.[pP][eE][mM]

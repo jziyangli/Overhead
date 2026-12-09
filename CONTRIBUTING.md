@@ -29,6 +29,8 @@ $version = .\installer\Get-Version.ps1
 
 For a clean custom publish destination, pass a new directory to `Build-MSI.ps1 -PublishDirectory`. Keep the engine and frontend from the same build.
 
+Keep Go SDK installations and Python virtual environments outside the checkout. They can contain `.pem` certificate bundles and test fixtures; Git ignoring those files does not remove them from disk.
+
 ## Backend and database changes
 
 The [offline broker checks](engine/labs/broker/README.md#engineering-gates) are the minimum regression suite for the shared feed. A change to a hot query, schema, cache key, limit or queue policy should include:
