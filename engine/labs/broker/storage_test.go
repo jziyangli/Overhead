@@ -97,6 +97,45 @@ func TestFutureDatabaseNotReinitialized(t *testing.T) {
 	}
 }
 
+func TestV1UpgradePreservesUpstreamQuotaAndWaitingTicket(t *testing.T) {
+	c := foreverish()
+	path := filepath.Join(t.TempDir(), "v1.db")
+	old, err := sql.Open("sqlite3", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer old.Close()
+	if _, err := old.Exec(schema + `
+		ALTER TABLE heads ADD COLUMN source_ns INTEGER;
+		CREATE INDEX heads_lookup ON heads(parent,band,at,published,source_ns) WHERE payload IS NOT NULL;
+		CREATE INDEX waiting_expiry ON waiting(expires);
+		INSERT INTO policy(id,settings) VALUES(1,'100:10:5:50:5');
+		INSERT INTO monthly VALUES('2026-01',50);
+		PRAGMA user_version=1;`); err != nil {
+		t.Fatal(err)
+	}
+	q := query(47.61, -122.33)
+	q.Ticket = 99
+	expires := c.ms.Load() + 40000
+	if _, err := old.Exec(`INSERT INTO waiting(seq,client,query,expires) VALUES(99,'old',?,?)`,
+		q.Cell+":16:monitor", expires); err != nil {
+		t.Fatal(err)
+	}
+	b := lab(t, path, limits{100, 10, 5, 50, 5}, c, func(context.Context, circle) (core.Snapshot, error) {
+		t.Fatal("upgrade lost the monthly cap")
+		return core.Snapshot{}, nil
+	})
+	r := observe(t, b, "old", q)
+	expect(t, r, 202, "queued")
+	var lane, version int
+	if err := b.db.QueryRow(`SELECT upstream,(SELECT user_version FROM pragma_user_version) FROM waiting WHERE seq=99`).Scan(&lane, &version); err != nil {
+		t.Fatal(err)
+	}
+	if lane != 1 || version != 2 || r.Ticket != q.Ticket || r.Expires != expires {
+		t.Fatal("upgrade or lane transition changed the ticket", lane, version, r)
+	}
+}
+
 func TestCacheDeliveryAfterAdmission(t *testing.T) {
 	c := foreverish()
 	path := filepath.Join(t.TempDir(), "delivery.db")
@@ -121,6 +160,7 @@ func TestCacheDeliveryAfterAdmission(t *testing.T) {
 		t.Fatal(err)
 	}
 	expect(t, r, 503, "snapshot_expired")
+	c.add(19 * time.Second)
 	q.Last = ""
 	newer := observe(t, b, "b", q)
 	expect(t, newer, 200, "live")

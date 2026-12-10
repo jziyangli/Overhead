@@ -23,7 +23,7 @@ func clockAt(t time.Time) *labClock     { c := new(labClock); c.ms.Store(t.UnixM
 func (c *labClock) now() time.Time      { return time.UnixMilli(c.ms.Load()).UTC() }
 func (c *labClock) add(d time.Duration) { c.ms.Add(d.Milliseconds()) }
 func foreverish() *labClock             { return clockAt(time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)) }
-func lab(t testing.TB, path string, l limits, c *labClock, f source) *broker {
+func lab(t testing.TB, path string, l limits, c *labClock, f pollSource) *broker {
 	t.Helper()
 	if f == nil {
 		f = func(context.Context, circle) (core.Snapshot, error) {
@@ -294,7 +294,7 @@ func TestProviderQueueCacheAndUTCReset(t *testing.T) {
 	expect(t, observe(t, b, "a", q1), 429, "provider_limited") // cannot take C's only upstream permit
 	expect(t, observe(t, b, "c", q2), 200, "live")
 	c.add(11 * time.Second)
-	r := observe(t, b, "c", query(-50, 90))
+	r := observe(t, b, "c", q1)
 	expect(t, r, 429, "provider_limited")
 	if r.Retry != 109000 {
 		t.Fatalf("expected next UTC month, got %+v", r)
@@ -345,6 +345,12 @@ func TestCoverageAgesAdvisoryAndUnchanged(t *testing.T) {
 	if calls != 1 || r.Advisory == nil || r.Snapshot != nil {
 		t.Fatal("lost advisory data")
 	}
+	r = observe(t, b, "two", other)
+	expect(t, r, 202, "poll_scheduled")
+	if r.Retry != 19000 || calls != 1 {
+		t.Fatal("cache expiry triggered an early poll", r)
+	}
+	c.add(19 * time.Second)
 	expect(t, observe(t, b, "two", other), 200, "live")
 	if calls != 2 {
 		t.Fatal("advisory served as live")
@@ -380,7 +386,7 @@ func TestFailedFetchFencingCooldownAndClockRollback(t *testing.T) {
 	q := query(0, 0)
 	go func() { r, err := late.observe(context.Background(), "old", q); done <- httpResult{r, err} }()
 	<-started
-	c.add(9 * time.Second)
+	c.add(15 * time.Second)
 	b := lab(t, path, l, c, nil)
 	winner := observe(t, b, "new", q)
 	expect(t, winner, 200, "live")

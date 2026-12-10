@@ -19,6 +19,7 @@ type cacheHead struct {
 	band, published int
 	at              int64
 	chosenAt        int64
+	nextDue         int64
 	sourceNS        sql.NullInt64 // A legacy head has only a millisecond timestamp until its next refresh.
 }
 
@@ -30,7 +31,7 @@ func (r request) ttl() int64 {
 }
 
 func headQuery(parentCount int) string {
-	return `SELECT parent,band,at,published,source_ns FROM heads WHERE parent IN (?` + strings.Repeat(",?", parentCount-1) + `)
+	return `SELECT parent,band,at,published,source_ns,next_due FROM heads WHERE parent IN (?` + strings.Repeat(",?", parentCount-1) + `)
 		AND band>=? AND at BETWEEN ? AND ? AND payload IS NOT NULL ORDER BY at DESC,parent,band`
 }
 
@@ -50,7 +51,7 @@ func cached(tx *sql.Tx, r request, cell s2.CellID, n int64) (*cacheHead, error) 
 	want := footprint(cell, r.Band)
 	for rows.Next() {
 		var h cacheHead
-		if err := rows.Scan(&h.parent, &h.band, &h.at, &h.published, &h.sourceNS); err != nil {
+		if err := rows.Scan(&h.parent, &h.band, &h.at, &h.published, &h.sourceNS, &h.nextDue); err != nil {
 			return nil, err
 		}
 		if covers(fetchCircle(s2.CellIDFromToken(h.parent), h.band), want) {
@@ -105,7 +106,8 @@ func (b *broker) deliver(ctx context.Context, r request, h *cacheHead, snap *cor
 	if age < 0 || age > r.ttl() {
 		return state(503, "snapshot_expired", 1000), nil
 	}
-	out := reply{Code: 200, State: "live", Source: "synthetic", Version: v, Stream: fmt.Sprintf("%s:%d", h.parent, h.band), Sequence: h.published, ServedAt: &served}
+	out := reply{Code: 200, State: "live", Source: "synthetic", Schema: 1, Version: v, Stream: fmt.Sprintf("%s:%d", h.parent, h.band),
+		Sequence: h.published, ServedAt: &served, NextPoll: max(1000, h.nextDue-served.UnixMilli())}
 	if r.Last == v {
 		out.State = "unchanged"
 		return out, nil

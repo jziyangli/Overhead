@@ -125,6 +125,10 @@ func TestChronologicalBrokerReplay(t *testing.T) {
 					q := query(cfg.Lat, cfg.Lon)
 					q.Ticket = tickets[i]
 					r := observe(t, b, fmt.Sprint(i), q)
+					if r.State == "poll_scheduled" {
+						next[i] = sec + int((r.Retry+999)/1000)
+						continue
+					}
 					if r.State == "queued" || r.State == "api_limited" {
 						tickets[i] = r.Ticket
 						next[i] = sec + int((r.Retry+999)/1000)
@@ -138,6 +142,7 @@ func TestChronologicalBrokerReplay(t *testing.T) {
 					expect(t, r, 200, "live")
 					snap = r.Snapshot
 					tickets[i] = 0
+					next[i] = sec + int((r.NextPoll+999)/1000)
 					if r.Stream != stream[i] || r.Sequence != sequence[i]+1 {
 						trackers[i].ClearObservations()
 						previous[i] = -1
@@ -168,7 +173,9 @@ func TestChronologicalBrokerReplay(t *testing.T) {
 					}
 				}
 				previous[i] = at
-				next[i] = sec + 15
+				if mode == "direct" {
+					next[i] = sec + 15
+				}
 			}
 		}
 		for i, group := range refs {

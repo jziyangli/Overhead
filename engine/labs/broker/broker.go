@@ -81,6 +81,8 @@ type reply struct {
 	Sequence int            `json:"sequence,omitempty"`
 	ServedAt *time.Time     `json:"servedAt,omitempty"`
 	Source   string         `json:"source,omitempty"`
+	Schema   int            `json:"schemaVersion,omitempty"`
+	NextPoll int64          `json:"nextPollAfterMs,omitempty"`
 	Snapshot *core.Snapshot `json:"snapshot,omitempty"`
 	Advisory *core.Snapshot `json:"advisory,omitempty"`
 }
@@ -89,12 +91,14 @@ func state(code int, name string, retry int64) reply {
 	return reply{Code: code, State: name, Retry: retry}
 }
 
-type source func(context.Context, circle) (core.Snapshot, error)
+// A poll returns a complete observation of the requested footprint. It does
+// not choose when to poll, decide what is fresh, or publish client responses.
+type pollSource func(context.Context, circle) (core.Snapshot, error)
 type broker struct {
 	db     *sql.DB
 	limits limits
 	now    func() time.Time
-	fetch  source
+	fetch  pollSource
 	slots  chan struct{}
 }
 
@@ -112,7 +116,7 @@ CREATE TABLE IF NOT EXISTS heads (parent TEXT NOT NULL, band INTEGER NOT NULL, g
     at INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 0, payload BLOB, PRIMARY KEY(parent,band));
 CREATE INDEX IF NOT EXISTS heads_expiry ON heads(at) WHERE payload IS NOT NULL;`
 
-func openBroker(path string, l limits, clock func() time.Time, fetch source) (*broker, error) {
+func openBroker(path string, l limits, clock func() time.Time, fetch pollSource) (*broker, error) {
 	if min(l.API, l.PerClient, l.Provider, l.Monthly, l.Queue) < 1 || max(l.API, l.PerClient, l.Provider, l.Monthly, l.Queue) > 10_000_000 {
 		return nil, errors.New("limits must be between 1 and 10000000")
 	}
@@ -177,9 +181,21 @@ func initializeDB(db *sql.DB, l limits) error {
 			PRAGMA user_version=1`); err != nil {
 			return err
 		}
-	case 1:
+	case 1, 2:
 	default:
-		return fmt.Errorf("unsupported broker database schema version %d (supported: 1)", version)
+		return fmt.Errorf("unsupported broker database schema version %d (supported: 2)", version)
+	}
+	if version < 2 {
+		if _, err := tx.Exec(`ALTER TABLE waiting ADD COLUMN upstream INTEGER NOT NULL DEFAULT 0;
+			CREATE INDEX waiting_lane ON waiting(upstream,seq);
+			ALTER TABLE heads ADD COLUMN next_due INTEGER NOT NULL DEFAULT 0;
+			DROP INDEX heads_lookup;
+			CREATE INDEX heads_lookup ON heads(parent,band,at,published,source_ns,next_due) WHERE payload IS NOT NULL;
+			CREATE TABLE poll_demand (parent TEXT NOT NULL, band INTEGER NOT NULL, expires INTEGER NOT NULL, PRIMARY KEY(parent,band));
+			CREATE INDEX poll_demand_expiry ON poll_demand(expires);
+			PRAGMA user_version=2`); err != nil {
+			return err
+		}
 	}
 	var saved string
 	if err := tx.QueryRow(`SELECT settings FROM policy WHERE id=1`).Scan(&saved); err != nil {
@@ -259,7 +275,7 @@ type waiter struct {
 	query        string
 }
 
-func (b *broker) queue(tx *sql.Tx, n int64, client, key string, w waiter, wait int64) (reply, error) {
+func (b *broker) queue(tx *sql.Tx, n int64, client, key string, w waiter, wait int64, upstream bool) (reply, error) {
 	if w.seq == 0 {
 		var size int
 		var earliest int64
@@ -273,7 +289,7 @@ func (b *broker) queue(tx *sql.Tx, n int64, client, key string, w waiter, wait i
 			return state(429, "budget_limited", wait), nil
 		}
 		w.expires = n + queueTTL
-		res, err := tx.Exec(`INSERT INTO waiting(client,query,expires) VALUES(?,?,?)`, client, key, w.expires)
+		res, err := tx.Exec(`INSERT INTO waiting(client,query,expires,upstream) VALUES(?,?,?,?)`, client, key, w.expires, upstream)
 		if err != nil {
 			return reply{}, err
 		}
@@ -281,14 +297,20 @@ func (b *broker) queue(tx *sql.Tx, n int64, client, key string, w waiter, wait i
 		if err != nil {
 			return reply{}, err
 		}
+	} else if _, err := tx.Exec(`UPDATE waiting SET upstream=? WHERE seq=? AND upstream<>?`, upstream, w.seq, upstream); err != nil {
+		return reply{}, err
 	}
 	r := state(202, "queued", 0)
 	r.Ticket = w.seq
 	r.Expires = w.expires
-	err := tx.QueryRow(`SELECT count(*) FROM waiting WHERE seq<=?`, w.seq).Scan(&r.Position)
+	err := tx.QueryRow(`SELECT count(*) FROM waiting WHERE upstream=? AND seq<=?`, upstream, w.seq).Scan(&r.Position)
 	// Approximate the time to serve the clients ahead, not one status poll per
 	// second per waiting client. This is a retry hint, never a promised slot.
-	spacing := int64(r.Position-1) * minute / int64(b.limits.API)
+	rate := b.limits.API
+	if upstream {
+		rate = b.limits.Provider
+	}
+	spacing := int64(r.Position-1) * minute / int64(rate)
 	r.Retry = min(max(1000, wait, spacing), w.expires-n)
 	return r, err
 }
