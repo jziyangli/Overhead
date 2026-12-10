@@ -316,14 +316,25 @@ func load(path string) ([]report, error) {
 }
 func main() {
 	outage := flag.Bool("outage", false, "drop requests between minutes 30 and 40 (production network backoff)")
-	study := flag.String("study", "", "focused study: sammamish-misses, opening, quiet-cap, klahanie, cerritos, overhead or budget")
+	study := flag.String("study", "", "focused study: sammamish-misses, opening, quiet-cap, klahanie, cerritos, overhead, budget or traffic")
+	trafficPolicy := flag.String("traffic-policy", "", "run only the named policy in the traffic study")
 	flag.Parse()
+	if *trafficPolicy != "" && *study != "traffic" {
+		fmt.Fprintln(os.Stderr, "-traffic-policy requires -study traffic")
+		os.Exit(2)
+	}
 	if flag.NArg() == 0 {
 		fmt.Fprintln(os.Stderr, "supply at least one regional evaluation JSONL file")
 		os.Exit(2)
 	}
 	if *study != "" {
-		if err := runStudy(*study, flag.Args()); err != nil {
+		var err error
+		if *study == "traffic" {
+			err = runTrafficStudy(os.Stdout, flag.Args(), *trafficPolicy)
+		} else {
+			err = runStudy(*study, flag.Args())
+		}
+		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
