@@ -67,6 +67,46 @@ func TestFreshReadsBypassBlockedUpstreamRegion(t *testing.T) {
 	}
 }
 
+func TestLastProviderPermitPrefersDeferredRegionButExpires(t *testing.T) {
+	for _, ownerRetries := range []bool{true, false} {
+		t.Run(strconv.FormatBool(ownerRetries), func(t *testing.T) {
+			c := foreverish()
+			path := filepath.Join(t.TempDir(), "poll-turn.db")
+			l := limits{100, 8, 2, 200, 8}
+			b := lab(t, path, l, c, nil)
+			old, fast, newcomer := query(0, 0), query(40, 40), query(-40, -40)
+			old.Band, fast.Band, newcomer.Band = 32, 32, 32
+			expect(t, observe(t, b, "old", old), 200, "live")
+			expect(t, observe(t, b, "fast", fast), 200, "live")
+			c.add(30 * time.Second)
+			r := observe(t, b, "old", old)
+			expect(t, r, 429, "provider_limited")
+			if r.Retry != 30000 {
+				t.Fatal("incorrect rolling-window retry", r)
+			}
+			c.add(30 * time.Second)
+			second := lab(t, path, l, c, nil)
+			expect(t, observe(t, second, "fast", fast), 200, "live") // spare permit
+			r = observe(t, second, "new", newcomer)
+			expect(t, r, 202, "poll_scheduled")
+			if r.Ticket != 0 || r.Retry != 1000 {
+				t.Fatal("region turn was treated as client admission", r)
+			}
+			expect(t, observe(t, second, "fresh-reader", fast), 200, "live")
+			if ownerRetries {
+				expect(t, observe(t, b, "old", old), 200, "live")
+			} else {
+				c.add(8 * time.Second)
+				expect(t, observe(t, second, "new", newcomer), 200, "live")
+			}
+			var attempts int
+			if err := second.db.QueryRow(`SELECT used FROM monthly`).Scan(&attempts); err != nil || attempts != 4 {
+				t.Fatal("turn wait spent an upstream permit", attempts, err)
+			}
+		})
+	}
+}
+
 func TestFourRegionsShareAnEightAttemptBudget(t *testing.T) {
 	c := foreverish()
 	b := lab(t, filepath.Join(t.TempDir(), "shared-rate.db"), limits{120, 10, 8, 500, 8}, c, nil)

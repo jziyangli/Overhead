@@ -181,9 +181,9 @@ func initializeDB(db *sql.DB, l limits) error {
 			PRAGMA user_version=1`); err != nil {
 			return err
 		}
-	case 1, 2:
+	case 1, 2, 3:
 	default:
-		return fmt.Errorf("unsupported broker database schema version %d (supported: 2)", version)
+		return fmt.Errorf("unsupported broker database schema version %d (supported: 3)", version)
 	}
 	if version < 2 {
 		if _, err := tx.Exec(`ALTER TABLE waiting ADD COLUMN upstream INTEGER NOT NULL DEFAULT 0;
@@ -194,6 +194,13 @@ func initializeDB(db *sql.DB, l limits) error {
 			CREATE TABLE poll_demand (parent TEXT NOT NULL, band INTEGER NOT NULL, expires INTEGER NOT NULL, PRIMARY KEY(parent,band));
 			CREATE INDEX poll_demand_expiry ON poll_demand(expires);
 			PRAGMA user_version=2`); err != nil {
+			return err
+		}
+	}
+	if version < 3 {
+		if _, err := tx.Exec(`ALTER TABLE poll_demand ADD COLUMN turn_since INTEGER NOT NULL DEFAULT 0;
+				ALTER TABLE poll_demand ADD COLUMN turn_until INTEGER NOT NULL DEFAULT 0;
+				PRAGMA user_version=3`); err != nil {
 			return err
 		}
 	}
@@ -328,10 +335,10 @@ func (b *broker) cancel(ctx context.Context, client string, ticket int64) (reply
 	})
 }
 
-func providerWait(tx *sql.Tx, l limits, n int64, reserveForQueue bool) (int64, error) {
-	left, wait, err := window(tx, "provider", "", l.Provider, n)
+func providerWait(tx *sql.Tx, l limits, n int64, reserveForQueue bool) (wait int64, left int, err error) {
+	left, wait, err = window(tx, "provider", "", l.Provider, n)
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 	reserve := 0
 	if reserveForQueue {
@@ -344,11 +351,11 @@ func providerWait(tx *sql.Tx, l limits, n int64, reserveForQueue bool) (int64, e
 	var used int
 	var cooldown int64
 	if err = tx.QueryRow(`SELECT cooldown, coalesce((SELECT used FROM monthly WHERE month=?),0) FROM policy WHERE id=1`, t.Format("2006-01")).Scan(&cooldown, &used); err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 	if used >= l.Monthly {
 		reset := time.Date(t.Year(), t.Month()+1, 1, 0, 0, 0, 0, time.UTC)
 		wait = max(wait, reset.UnixMilli()-n)
 	}
-	return max(wait, cooldown-n), nil
+	return max(wait, cooldown-n), left, nil
 }

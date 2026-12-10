@@ -98,15 +98,30 @@ func (b *broker) observe(ctx context.Context, client string, q request) (reply, 
 				if spacing == 0 {
 					return state(503, "region_capacity", demandGraceMS), nil
 				}
-				delay, err := providerWait(tx, b.limits, n, active && upstreamHead != 0)
+				delay, left, err := providerWait(tx, b.limits, n, active && upstreamHead != 0)
 				if err != nil {
 					return reply{}, err
 				}
 				if delay > 0 {
+					if active && upstreamHead == 0 && left == 0 && delay <= minute {
+						if err := waitForPollTurn(tx, parent.ToToken(), q.Band, n, delay); err != nil {
+							return reply{}, err
+						}
+					}
 					if !active {
 						return b.queue(tx, n, client, key, w, delay, true)
 					}
 					return state(429, "provider_limited", delay), nil
+				}
+				if left == 1 && upstreamHead == 0 {
+					if blocked, err := otherPollTurn(tx, parent.ToToken(), q.Band, n); err != nil {
+						return reply{}, err
+					} else if blocked {
+						return state(202, "poll_scheduled", 1000), nil
+					}
+				}
+				if _, err := tx.Exec(`UPDATE poll_demand SET turn_until=0 WHERE parent=? AND band=? AND turn_until<>0`, parent.ToToken(), q.Band); err != nil {
+					return reply{}, err
 				}
 				if err = charge(tx, "provider", "", n); err != nil {
 					return reply{}, err

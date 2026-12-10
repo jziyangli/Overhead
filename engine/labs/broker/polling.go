@@ -13,6 +13,7 @@ const (
 	minPollMS     = 15_000
 	demandGraceMS = 45_000
 	maxDemand     = 128
+	turnGraceMS   = 8_000
 )
 
 // Count recently requested refresh keys, not users or reads. Keep the work
@@ -41,9 +42,29 @@ func pollSpacing(tx *sql.Tx, parent string, band, rate int, now int64) (int64, e
 }
 
 func retainDemand(tx *sql.Tx, parent string, band int, until int64) error {
-	_, err := tx.Exec(`INSERT INTO poll_demand VALUES(?,?,?)
+	_, err := tx.Exec(`INSERT INTO poll_demand(parent,band,expires) VALUES(?,?,?)
 		ON CONFLICT(parent,band) DO UPDATE SET expires=max(expires,excluded.expires)`, parent, band, until)
 	return err
+}
+
+// Do not renew a claim in a loop: if its owner misses the retry window,
+// another region can spend the permit without waiting for demand to expire.
+func waitForPollTurn(tx *sql.Tx, parent string, band int, now, delay int64) error {
+	until := now + delay + turnGraceMS
+	_, err := tx.Exec(`UPDATE poll_demand SET turn_since=?,turn_until=?,expires=max(expires,?)
+		WHERE parent=? AND band=? AND turn_until<=?`, now, until, until, parent, band, now)
+	return err
+}
+
+func otherPollTurn(tx *sql.Tx, parent string, band int, now int64) (bool, error) {
+	var owner string
+	var ownerBand int
+	err := tx.QueryRow(`SELECT parent,band FROM poll_demand WHERE expires>? AND turn_until>?
+		ORDER BY turn_since,parent,band LIMIT 1`, now, now).Scan(&owner, &ownerBand)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	return owner != parent || ownerBand != band, err
 }
 
 func (b *broker) poll(ctx context.Context, q request, cell s2.CellID, generation int) (reply, error) {

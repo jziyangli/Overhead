@@ -131,9 +131,37 @@ func TestV1UpgradePreservesUpstreamQuotaAndWaitingTicket(t *testing.T) {
 	if err := b.db.QueryRow(`SELECT upstream,(SELECT user_version FROM pragma_user_version) FROM waiting WHERE seq=99`).Scan(&lane, &version); err != nil {
 		t.Fatal(err)
 	}
-	if lane != 1 || version != 2 || r.Ticket != q.Ticket || r.Expires != expires {
+	if lane != 1 || version != 3 || r.Ticket != q.Ticket || r.Expires != expires {
 		t.Fatal("upgrade or lane transition changed the ticket", lane, version, r)
 	}
+}
+
+func TestV2UpgradePreservesRegionDueTime(t *testing.T) {
+	c := foreverish()
+	path := filepath.Join(t.TempDir(), "v2.db")
+	l := limits{100, 10, 5, 50, 5}
+	old := lab(t, path, l, c, nil)
+	q := query(47.61, -122.33)
+	q.Band = 32
+	expect(t, observe(t, old, "first", q), 200, "live")
+	// Recreate the preceding layout without changing the existing due time.
+	if _, err := old.db.Exec(`ALTER TABLE poll_demand DROP COLUMN turn_since;
+		ALTER TABLE poll_demand DROP COLUMN turn_until; PRAGMA user_version=2`); err != nil {
+		t.Fatal(err)
+	}
+	if err := old.db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	c.add(11 * time.Second)
+	upgraded := lab(t, path, l, c, nil)
+	r := observe(t, upgraded, "first", q)
+	expect(t, r, 202, "poll_scheduled")
+	var version int
+	if err := upgraded.db.QueryRow(`PRAGMA user_version`).Scan(&version); err != nil || version != 3 || r.Retry != 4000 {
+		t.Fatal("upgrade discarded the prior due time or did not migrate", version, r, err)
+	}
+	c.add(4 * time.Second)
+	expect(t, observe(t, upgraded, "first", q), 200, "live")
 }
 
 func TestCacheDeliveryAfterAdmission(t *testing.T) {
