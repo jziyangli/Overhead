@@ -33,6 +33,8 @@ For a clean custom publish destination, pass a new directory to `Build-MSI.ps1 -
 
 See the [Linux desktop guide](docs/linux.md) for the native package, prerequisites, offline tests and desktop integration. Keep platform UI and OS services in their respective clients. Change detection, provider access, quotas and delivery semantics in the existing [shared Go engine](engine/), not in a second client-specific implementation. The [platform boundaries](docs/linux.md#platform-boundaries) describe what to reuse for future clients.
 
+[Build Linux installer](https://github.com/jziyangli/Overhead/actions/workflows/linux-desktop.yml) runs on relevant branch pushes, PRs to `main`, `v*` tags, and manual dispatch. Select **project** to build the checked-out version. On `main`, **patch**, **minor**, or **major** previews the same candidate version as the Windows workflow using the shared release helper. Tag builds require the tag to match the project version. The workflow tests the packaged app, installs and removes it on Ubuntu, and returns a versioned `.deb` and checksum as run artifacts. It does not push, tag or publish.
+
 ## Preparing a release
 
 For the automated path, open [Build Windows MSI](https://github.com/jziyangli/Overhead/actions/workflows/windows-build.yml), choose **Run workflow** on **main**, and select patch, minor or major. Leave **Publish** unchecked for a preview with a downloadable installer and notes in the run summary. Check it to authorize public release after the tests, clean install and upgrade pass. No separate tag push or local build is required.

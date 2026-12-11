@@ -1,20 +1,55 @@
-name: Linux desktop
+name: Build Linux installer
 on:
   workflow_dispatch:
+    inputs:
+      bump:
+        description: Use the checked-out project version, or preview a release increment on main
+        type: choice
+        options: [project, patch, minor, major]
+        default: project
+        required: true
   pull_request:
-    paths: ['linux/**', 'engine/**', 'web/flight.svg', 'app/Overhead.ico', 'app/Overhead.csproj', 'validation/*linux*.py', 'validation/process_smoke.py', '.github/workflows/linux-desktop.yml']
-  push:
     branches: [main]
-    paths: ['linux/**', 'engine/**', 'web/flight.svg', 'app/Overhead.ico', 'app/Overhead.csproj', 'validation/*linux*.py', 'validation/process_smoke.py', '.github/workflows/linux-desktop.yml']
+    paths: ['linux/**', 'engine/**', 'web/flight.svg', 'app/Overhead.ico', 'app/Overhead.csproj', 'validation/*linux*.py', 'validation/process_smoke.py', 'validation/prepare_release.py', '.github/workflows/linux-desktop.yml']
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths: ['linux/**', 'engine/**', 'web/flight.svg', 'app/Overhead.ico', 'app/Overhead.csproj', 'validation/*linux*.py', 'validation/process_smoke.py', 'validation/prepare_release.py', '.github/workflows/linux-desktop.yml']
 permissions:
   contents: read
 jobs:
   package:
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: ${{ inputs.bump && inputs.bump != 'project' && '0' || '1' }}
           persist-credentials: false
+      - name: Select installer version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump || 'project' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$BUMP" == project ]]; then
+            version=$(/usr/bin/python3 -c 'from xml.etree.ElementTree import parse; print(parse("app/Overhead.csproj").findtext(".//Version"))')
+          else
+            if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+              echo "::error::Choose main to preview a release increment, or select project to build this ref."
+              exit 1
+            fi
+            base=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+            version=$(/usr/bin/python3 validation/prepare_release.py "$base" "$BUMP")
+          fi
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || ( "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ) ]]; then
+            echo "::error::Expected a three-part project version and, on tags, a matching vVERSION tag."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "DEB=overhead_${version}-1_amd64.deb" >> "$GITHUB_ENV"
       - uses: actions/setup-go@v5
         with:
           go-version-file: engine/go.mod
@@ -23,13 +58,49 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-geoclue-2.0 gir1.2-ayatanaappindicator3-0.1 librsvg2-common libsecret-tools gnome-keyring desktop-file-utils dbus-x11 xvfb xauth
-      - name: Build and verify the actual package
+      - name: Test the desktop worker
+        working-directory: engine
+        run: |
+          go vet ./cmd/worker ./internal/core
+          go test -race ./cmd/worker ./internal/core
+      - name: Build and exercise the installer payload
         run: |
           /usr/bin/python3 linux/build.py
           /usr/bin/python3 validation/test_linux.py
-          /usr/bin/python3 validation/linux_smoke.py .build-tools/linux/*.deb
+          /usr/bin/python3 validation/linux_smoke.py ".build-tools/linux/$DEB"
+      - name: Install and remove on the disposable Ubuntu runner
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sudo apt-get install -y --no-install-recommends "$PWD/.build-tools/linux/$DEB"
+          test "$(dpkg-query -W -f='${db:Status-Status} ${Version} ${Architecture}' overhead)" = "installed $VERSION-1 amd64"
+          test -x /usr/bin/overhead
+          desktop-file-validate /usr/share/applications/io.github.jziyangli.Overhead.desktop
+          /usr/lib/overhead/overhead-worker --defaults > /dev/null
+          sudo apt-get purge -y overhead
+          test ! -e /usr/lib/overhead/overhead-worker
+          test ! -L /usr/bin/overhead
+      - name: Prepare downloadable installer and checksum
+        run: |
+          mkdir installer-artifact
+          cp ".build-tools/linux/$DEB" installer-artifact/
+          cd installer-artifact
+          sha256sum "$DEB" > "$DEB.sha256"
+          sha256sum --check "$DEB.sha256"
       - uses: actions/upload-artifact@v4
+        id: upload
         with:
-          name: overhead-linux-amd64
-          path: .build-tools/linux/*.deb
+          name: Overhead-${{ steps.version.outputs.version }}-linux-amd64
+          path: |
+            installer-artifact/${{ env.DEB }}
+            installer-artifact/${{ env.DEB }}.sha256
+          compression-level: 0
           if-no-files-found: error
+      - name: Link installer in the run summary
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          {
+            printf '### [Download the Ubuntu 24.04 amd64 installer](%s)\n\n' "$ARTIFACT_URL"
+            printf 'Extract the artifact, then run:\n\n```sh\nsha256sum --check %s.sha256\nsudo apt install ./%s\n```\n' "$DEB" "$DEB"
+          } >> "$GITHUB_STEP_SUMMARY"

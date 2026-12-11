@@ -1,6 +1,7 @@
 # Overhead
 
 [![Windows build](https://github.com/jziyangli/Overhead/actions/workflows/windows-build.yml/badge.svg?branch=main)](https://github.com/jziyangli/Overhead/actions/workflows/windows-build.yml?query=branch%3Amain)
+[![Linux installer](https://github.com/jziyangli/Overhead/actions/workflows/linux-desktop.yml/badge.svg?branch=main)](https://github.com/jziyangli/Overhead/actions/workflows/linux-desktop.yml?query=branch%3Amain)
 
 **Find out which aircraft just flew over you.** Overhead runs in the background on Windows 11 and Linux and sends a desktop notification when an aircraft passes within the distance and altitude range you choose.
 
@@ -17,7 +18,7 @@
 
 ## Installation
 
-**Linux:** [Build and install the native desktop package](docs/linux.md#build-and-install) on Ubuntu 24.04. It uses GTK 4, your desktop keyring and the same local monitoring worker as Windows. No Overhead account or server is needed.
+**Linux:** [Download or build the native desktop installer](docs/linux.md#build-and-install) for Ubuntu 24.04 amd64. It uses GTK 4, your desktop keyring and the same local monitoring worker as Windows. No Overhead account or server is needed.
 
 **Windows 11 x64:** The installer includes .NET and the Windows App SDK. Both desktop clients need an internet connection for live aircraft data.
 

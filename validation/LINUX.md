@@ -16,3 +16,9 @@ Base: freshly fetched `main` at `896357f`. Tested a native amd64 package built o
 The default Visual Studio Build Tools resolver did not find `Microsoft.NET.Sdk` on this host. Windows publish succeeded with Enterprise MSBuild 18, the installed .NET 10 SDK and an explicit `MSBuildSDKsPath` in a disposable source copy. No changes were made to the Windows installer workflow or a real user's installation.
 
 **Not established by headless tests:** physical GeoClue location permission and accuracy, live Census/provider service availability, visual presentation of banners under Wayland/GNOME/KDE Do not disturb, and starting a real session after logout. Check these on the target desktop before publishing a Linux release. Only amd64 was exercised; no ARM package or hosted CI run is claimed.
+
+## Linux installer workflow — December 11, 2026
+
+`actionlint` 1.7.7 passed for [Build Linux installer](../.github/workflows/linux-desktop.yml). Executed its shell steps in a disposable checkout: project and matching-tag builds selected `1.0.1`; a mismatched tag and a release increment off `main` were rejected before packaging. The shared release helper selected `1.0.2` for a patch preview against `v1.0.1`. This did not change the repository version.
+
+The worker vet/race checks, five adapter tests and packaged GTK/worker smoke passed for the preview. APT installed the candidate and dependencies in an isolated Ubuntu 24.04 filesystem; dpkg reported `installed 1.0.2-1 amd64`. The desktop entry and installed worker were usable, and purge removed the worker and launcher. The staged artifact contained exactly the `.deb` and its basename-relative `.sha256`; verification passed and rejected a deliberately changed package. GitHub-hosted dispatch, upload and download were not run locally.

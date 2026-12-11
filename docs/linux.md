@@ -4,7 +4,11 @@ Overhead monitors a location in the background and notifies you when an aircraft
 
 ## Build and install
 
-Tested target: Ubuntu 24.04 amd64 with a graphical user session and D-Bus. From the repository root on Linux, using Go 1.23+ and the distribution's Python:
+Tested target: Ubuntu 24.04 amd64 with a graphical user session and D-Bus.
+
+**Download from Actions:** Open [Build Linux installer](https://github.com/jziyangli/Overhead/actions/workflows/linux-desktop.yml), choose **Run workflow**, select your branch and leave the version at **project**. Download `Overhead-<version>-linux-amd64` from the successful run's summary or **Artifacts**. Extract it and run the two commands in the summary: verify the `.deb` with its matching SHA-256 file, then install it with `sudo apt install ./<filename>.deb`. The checksum detects corruption, not publisher identity.
+
+**Build locally:** From the repository root on Linux, using Go 1.23+ and the distribution's Python:
 
 ```sh
 sudo apt install python3 dpkg-dev desktop-file-utils golang-1.24-go
@@ -14,7 +18,7 @@ sudo apt install ./.build-tools/linux/overhead_*.deb
 overhead
 ```
 
-Install one package for the host architecture at a time. The build writes to `.build-tools/linux` and does not install anything as root. The [Linux desktop workflow](../.github/workflows/linux-desktop.yml) also builds an amd64 `.deb` as a CI artifact, not a published release. Quit Overhead before upgrading; install the replacement package with `apt`. `sudo apt remove overhead` removes the application, not your personal profile or keyring.
+Install one package for the host architecture at a time. The local build writes to `.build-tools/linux` without root. Quit Overhead before upgrading; install the replacement package with `apt`. `sudo apt remove overhead` removes the application, not your personal profile or keyring.
 
 ## First use
 
