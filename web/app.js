@@ -65,7 +65,7 @@ function historyList() {
   const query = $('search').value.trim().toLowerCase();
   const source = imported ?? demo;
   $('all').show(source.filter(f => [f.Title,f.Aircraft,f.Registration,f.Callsign].join(' ').toLowerCase().includes(query)), imported !== null);
-  $('source').textContent = imported ? 'Windows history' : 'Seattle demo';
+  $('source').textContent = imported ? 'Desktop history' : 'Seattle demo';
   $('caption').textContent = imported ? imported.length + ' saved flights · Local time' : 'Simulated flights · May 14, 2026';
   $('reset').hidden = !imported;
 }

@@ -29,6 +29,10 @@ $version = .\installer\Get-Version.ps1
 
 For a clean custom publish destination, pass a new directory to `Build-MSI.ps1 -PublishDirectory`. Keep the engine and frontend from the same build.
 
+## Build on Linux and share changes across clients
+
+See the [Linux desktop guide](docs/linux.md) for the native package, prerequisites, offline tests and desktop integration. Keep platform UI and OS services in their respective clients. Change detection, provider access, quotas and delivery semantics in the existing [shared Go engine](engine/), not in a second client-specific implementation. The [platform boundaries](docs/linux.md#platform-boundaries) describe what to reuse for future clients.
+
 ## Preparing a release
 
 For the automated path, open [Build Windows MSI](https://github.com/jziyangli/Overhead/actions/workflows/windows-build.yml), choose **Run workflow** on **main**, and select patch, minor or major. Leave **Publish** unchecked for a preview with a downloadable installer and notes in the run summary. Check it to authorize public release after the tests, clean install and upgrade pass. No separate tag push or local build is required.

@@ -1,0 +1,30 @@
+[Desktop Entry]
+Type=Application
+Name=Overhead
+Comment=Find out which aircraft just flew over you
+Exec=overhead
+TryExec=overhead
+Icon=io.github.jziyangli.Overhead
+Terminal=false
+Categories=Utility;GTK;
+Keywords=aircraft;flight;aviation;notifications;
+StartupNotify=true
+X-GNOME-UsesNotifications=true
+X-Geoclue-Reason=Choose the location around which Overhead checks for aircraft.
+Actions=Settings;History;Toggle;Quit;
+
+[Desktop Action Settings]
+Name=Settings
+Exec=overhead --settings
+
+[Desktop Action History]
+Name=Flight history
+Exec=overhead --history
+
+[Desktop Action Toggle]
+Name=Pause or resume monitoring
+Exec=overhead --toggle
+
+[Desktop Action Quit]
+Name=Quit Overhead
+Exec=overhead --quit

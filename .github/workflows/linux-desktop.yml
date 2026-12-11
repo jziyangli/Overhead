@@ -1,0 +1,35 @@
+name: Linux desktop
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['linux/**', 'engine/**', 'web/flight.svg', 'app/Overhead.ico', 'app/Overhead.csproj', 'validation/*linux*.py', 'validation/process_smoke.py', '.github/workflows/linux-desktop.yml']
+  push:
+    branches: [main]
+    paths: ['linux/**', 'engine/**', 'web/flight.svg', 'app/Overhead.ico', 'app/Overhead.csproj', 'validation/*linux*.py', 'validation/process_smoke.py', '.github/workflows/linux-desktop.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: engine/go.mod
+          cache: false
+      - name: Install desktop and offline test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-geoclue-2.0 gir1.2-ayatanaappindicator3-0.1 librsvg2-common libsecret-tools gnome-keyring desktop-file-utils dbus-x11 xvfb xauth
+      - name: Build and verify the actual package
+        run: |
+          /usr/bin/python3 linux/build.py
+          /usr/bin/python3 validation/test_linux.py
+          /usr/bin/python3 validation/linux_smoke.py .build-tools/linux/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: overhead-linux-amd64
+          path: .build-tools/linux/*.deb
+          if-no-files-found: error

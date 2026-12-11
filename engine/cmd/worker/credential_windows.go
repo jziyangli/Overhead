@@ -17,7 +17,7 @@ type dataBlob struct {
 
 var unprotect = syscall.NewLazyDLL(filepath.Join(os.Getenv("SystemRoot"), "System32", "crypt32.dll")).NewProc("CryptUnprotectData")
 
-func unprotectKey(encoded string) (string, error) {
+func unprotectKey(encoded, _ string) (string, error) {
 	cipher, err := base64.StdEncoding.DecodeString(encoded)
 	if err != nil || len(cipher) == 0 || len(cipher) > 1<<20 {
 		return "", errors.New("invalid credential")

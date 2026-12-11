@@ -16,11 +16,30 @@ func TestFlightMessageUTF8AndIdentity(t *testing.T) {
 	if err != nil || !utf8.Valid(payload) || !strings.Contains(string(payload), "LAX → CVG") || !strings.Contains(string(payload), " · ") {
 		t.Fatalf("invalid payload: %s %v", payload, err)
 	}
+
 	if f.AircraftId != "abc123" || f.EncounterId != format(e).EncounterId {
 		t.Fatal("unstable identity")
 	}
 	e.Time = e.Time.Add(time.Minute)
 	if f.EncounterId == format(e).EncounterId {
 		t.Fatal("distinct encounters share identity")
+	}
+}
+
+func TestSettingsDraftUsesCoreValidationWithoutUnlockingSecrets(t *testing.T) {
+	for _, tt := range []struct {
+		input string
+		valid bool
+	}{
+		{`{"Provider":"flyitalyadsb.com","EncryptedAPIKey":"opaque"}`, true},
+		{`{"LookupDepartures":true,"EncryptedHistoryKey":"opaque"}`, true},
+		{`{"LookupDepartures":true}`, false},
+		{`{"MinAlt":5000,"MaxAlt":1000}`, false},
+		{`null`, false},
+		{`{} {}`, false},
+	} {
+		if err := checkSettings(strings.NewReader(tt.input)); (err == nil) != tt.valid {
+			t.Errorf("%s: unexpected result: %v", tt.input, err)
+		}
 	}
 }

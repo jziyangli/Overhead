@@ -2,22 +2,24 @@
 
 [![Windows build](https://github.com/jziyangli/Overhead/actions/workflows/windows-build.yml/badge.svg?branch=main)](https://github.com/jziyangli/Overhead/actions/workflows/windows-build.yml?query=branch%3Amain)
 
-**Find out which aircraft just flew over you.** Overhead runs in the Windows 11 system tray and sends a notification when an aircraft passes within the distance and altitude range you choose.
+**Find out which aircraft just flew over you.** Overhead runs in the background on Windows 11 and Linux and sends a desktop notification when an aircraft passes within the distance and altitude range you choose.
 
 [Releases](https://github.com/jziyangli/Overhead/releases) · [Getting started](#getting-started) · [Build from source](CONTRIBUTING.md#build-on-windows) · [Report a problem](https://github.com/jziyangli/Overhead/issues)
 
 ## Features
 
-[Try the Seattle demo](https://jziyangli.github.io/Overhead/) or [learn how the web app works](docs/web.md). The demo runs the same detection engine on simulated observations and can open a Windows flight history file locally. Use the Windows app for live alerts.
+[Try the Seattle demo](https://jziyangli.github.io/Overhead/) or [learn how the web app works](docs/web.md). The demo runs the same detection engine on simulated observations and can open a desktop flight history file locally. Use Windows or [Overhead for Linux](docs/linux.md) for live alerts.
 
-- **Choose your airspace.** Set a radius in miles and an altitude range in feet. Use Windows location, look up a U.S. address, or enter coordinates.
+- **Choose your airspace.** Set a radius in miles and an altitude range in feet. Use device location, look up a U.S. address, or enter coordinates.
 - **Identify a flight.** See the airline, callsign, aircraft model, registration, altitude, distance and speed when available.
 - **Catch up later.** Browse the last 200 flights by date. Expand a flight to see more details and the evidence behind its route.
-- **Run in the background.** Pause monitoring, start at sign-in and control notifications from Settings. Windows notification preferences and Do not disturb still apply.
+- **Run in the background.** Pause monitoring, start at sign-in and control notifications from Settings. Desktop notification preferences and Do not disturb still apply.
 
 ## Installation
 
-Overhead supports **Windows 11 x64** and requires an internet connection for live aircraft data. The installer includes .NET and the Windows App SDK.
+**Linux:** [Build and install the native desktop package](docs/linux.md#build-and-install) on Ubuntu 24.04. It uses GTK 4, your desktop keyring and the same local monitoring worker as Windows. No Overhead account or server is needed.
+
+**Windows 11 x64:** The installer includes .NET and the Windows App SDK. Both desktop clients need an internet connection for live aircraft data.
 
 1. Open [GitHub Releases](https://github.com/jziyangli/Overhead/releases) and expand **Assets** for the version you want.
 2. Download the file ending in `-x64.msi` and its matching `.sha256` file. The installer is unsigned.
@@ -61,7 +63,7 @@ Coverage gaps, turns and provider limits can cause late or missed alerts. A call
 
 Overhead supports ADSB.lol, adsb.fi, FlyItalyADSB and Airplanes.live. Access, coverage and usage limits vary. The selected provider receives your monitoring coordinates. Address searches go to the U.S. Census Bureau, and aircraft lookups send flight identifiers to ADSBDB. Optional FlyItalyADSB history lookups send an aircraft identifier and date.
 
-Settings and flight history stay in your Windows profile as readable files. Windows protects saved API keys for your user account. Remove coordinates, keys and personal details before sharing diagnostics.
+Settings and flight history stay in your user profile as readable files. Windows uses current-user DPAPI; Linux stores keys in your desktop keyring. Remove coordinates, keys and personal details before sharing diagnostics.
 
 [Provider settings and privacy](docs/monitoring.md) · [Flight data and attribution](FLIGHT-DATA.md) · [Historical detection tests](validation/REPLAY.md)
 

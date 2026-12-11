@@ -66,6 +66,21 @@ func (j *journal) capture(c core.Config, s core.Snapshot) int {
 }
 func main() {
 	enc := json.NewEncoder(os.Stdout)
+	if len(os.Args) == 2 {
+		switch os.Args[1] {
+		case "--defaults":
+			if err := enc.Encode(core.Defaults()); err != nil {
+				os.Exit(1)
+			}
+			return
+		case "--check-settings":
+			if err := checkSettings(os.Stdin); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			return
+		}
+	}
 	emit := func(m message) error { return enc.Encode(m) }
 	fatal := func(s string) { _ = emit(message{Kind: "fatal", Status: s}) }
 	if len(os.Args) > 1 && os.Args[1] == "--history" {
@@ -91,19 +106,20 @@ func main() {
 			fatal("Conflicting stored credentials; review settings.")
 			return
 		}
-		key, err := unprotectKey(c.EncryptedAPIKey)
+		key, err := unprotectKey(c.EncryptedAPIKey, c.Provider)
 		if err != nil {
-			fatal("Windows could not unlock the saved API key for this user.")
+			fatal("Could not unlock the saved API key for this user.")
 			return
 		}
 		c.APIKey = key
 	}
 	if c.LookupDepartures && c.Provider != core.HistoryProvider && c.EncryptedHistoryKey != "" {
-		key, err := unprotectKey(c.EncryptedHistoryKey)
+		key, err := unprotectKey(c.EncryptedHistoryKey, core.HistoryProvider)
 		if err != nil {
-			fatal("Windows could not unlock the flight history key.")
+			fatal("Could not unlock the saved flight history key for this user.")
 			return
 		}
+
 		c.HistoryKey = key
 	}
 	if err := c.Validate(); err != nil {
@@ -135,6 +151,26 @@ func main() {
 	j.configure(c)
 	monitor(ctx, c, core.NewClient(), &j, commands, emit, func(j *journal) error { return core.Save(journalFile, j) })
 }
+
+// Validate an editor draft without opening a keyring, polling or touching the journal.
+// The runtime independently unlocks and validates the real credentials before use.
+func checkSettings(r io.Reader) error {
+	const limit = 1 << 20
+	data, err := io.ReadAll(io.LimitReader(r, limit+1))
+	defaults := core.Defaults()
+	c := &defaults
+	if err != nil || len(data) > limit || json.Unmarshal(data, &c) != nil || c == nil {
+		return errors.New("invalid settings JSON")
+	}
+	if c.EncryptedAPIKey != "" {
+		c.APIKey = "present"
+	}
+	if c.EncryptedHistoryKey != "" {
+		c.HistoryKey = "present"
+	}
+	return c.Validate()
+}
+
 func readCommands(ctx context.Context, r io.Reader, commands chan<- command, cancel context.CancelFunc) {
 	defer cancel()
 	s := bufio.NewScanner(r)

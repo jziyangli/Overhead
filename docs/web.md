@@ -1,10 +1,10 @@
 # Overhead on the web
 
-[Open the site](https://jziyangli.github.io/Overhead/). Overview replays a synthetic Seattle scenario. Settings reruns detection against the original observations. Flight history also reads a local Windows history-v3.json export in memory. Close file or reload to discard it. Only theme and demo filters persist in browser storage. There is no live browser polling, shared data upload or background notification service.
+[Open the site](https://jziyangli.github.io/Overhead/). Overview replays a synthetic Seattle scenario. Settings reruns detection against the original observations. Flight history also reads a local Windows or Linux history-v3.json export in memory. Close file or reload to discard it. Only theme and demo filters persist in browser storage. There is no live browser polling, shared data upload or background notification service.
 
 ## Shared code
 
-Windows and the browser use the same Go Config, Tracker.Detect, crossing logic, duplicate suppression, event formatting and encounter identifiers in engine/internal/core. Change these there and test both adapters. The native worker owns polling, durable ACKs and credentials. The browser sends ordered core.Snapshot values to a Web Worker running engine/cmd/web compiled to WebAssembly. It uses a fresh tracker per filter change. Playback reveals the resulting timeline at an accelerated pace. The fixture contains no real observations. Never submit simulated encounters as live data.
+Windows, [Linux](linux.md) and the browser use the same Go Config, Tracker.Detect, crossing logic, duplicate suppression, event formatting and encounter identifiers in engine/internal/core. Change these there and test the adapters. Both live desktops use the same native worker for polling and durable ACKs, with OS-specific credential access. The browser sends ordered core.Snapshot values to a Web Worker running engine/cmd/web compiled to WebAssembly. It uses a fresh tracker per filter change. Playback reveals the resulting timeline at an accelerated pace. The fixture contains no real observations. Never submit simulated encounters as live data.
 
 Keep Windows controls native and use semantic HTML and Web Components on the web. Use Overview, Flight history and Settings across platforms. Keep distance in statute miles, altitude in feet and speed in knots. The shared app icon comes from the Windows project. Do not infer an itinerary from reference text. A future Android adapter can call the same Go core without adopting browser or WinUI dependencies.
 
