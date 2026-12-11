@@ -1,9 +1,9 @@
 name: Offline observation broker
 on:
   push:
-    paths: ['engine/labs/broker/**', 'engine/internal/core/**', 'engine/go.mod', '.github/workflows/offline-broker.yml']
+    paths: ['engine/labs/broker/**', 'engine/internal/core/**', 'engine/internal/replay/**', 'engine/go.mod', '.github/workflows/offline-broker.yml']
   pull_request:
-    paths: ['engine/labs/broker/**', 'engine/internal/core/**', 'engine/go.mod', '.github/workflows/offline-broker.yml']
+    paths: ['engine/labs/broker/**', 'engine/internal/core/**', 'engine/internal/replay/**', 'engine/go.mod', '.github/workflows/offline-broker.yml']
 permissions:
   contents: read
 jobs:

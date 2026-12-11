@@ -95,6 +95,8 @@ Pilot in one approved region; West US 2 is a candidate for the existing West Coa
 
 ## Implementation and acceptance
 
+The [historical HTTP replay](../validation/BROKER-HTTP-REPLAY.md) exercises the implemented scheduler, not just its model. Local expenditure and recovery checks passed, but clustered and burst close-pass latency did not consistently match the model; this is not approval for client cutover.
+
 The [historical traffic simulation](../validation/TRAFFIC-STUDY.md) supports testing budget-aware, demand-driven region scheduling ahead of fixed refreshes. It also shows why buffered history and live notification recall must be scored separately. These results are not Azure capacity evidence, and none of the simulated policies are wired into the live broker.
 
 **Transport decision, December 10, 2026:** Continue with polling for the pilot. The [offline broker](../engine/labs/broker/README.md#engineering-gates) now models persistent due times and separates provider waiting from API admission. Its short end-to-end fixture used fewer calls but increased alert p95, so do not adopt the lab cadence as a production target without broader replay. Upstream acquisition and the versioned observation contract are separate: a licensed push source could replace the poller later. Before switching, prove source timestamps, distinct fixes, bounded buffers and reconnect/reset semantics. Reset interpolation continuity without replaying stale alerts, and retain polling as a controlled fallback rather than running both against the same key by default. Published upstream webhooks are not an assumed requirement or dependency.

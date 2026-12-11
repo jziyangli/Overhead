@@ -1,4 +1,4 @@
-package main
+package replay
 
 import (
 	"encoding/csv"
@@ -408,6 +408,10 @@ func simulateTraffic(run trafficRun, p trafficPolicy, data []report, start time.
 		}
 		out.queuePeak = max(out.queuePeak, queued)
 	}
+	return summarizeClients(clients, out)
+}
+
+func summarizeClients(clients []trafficClient, out trafficCounts) trafficCounts {
 	for _, c := range clients {
 		if !c.everLive {
 			out.neverLive++
@@ -489,24 +493,9 @@ func runTrafficStudy(dst io.Writer, paths []string, selected string) error {
 		return err
 	}
 	for _, path := range paths {
-		rows, err := load(path)
+		rows, start, err := loadTrafficArchive(path)
 		if err != nil {
 			return fmt.Errorf("%s: %w", path, err)
-		}
-		start := time.UnixMilli(rows[0].MS).UTC().Truncate(time.Hour)
-		// The separate opening file, if supplied, may supply older fixes to the
-		// origin; keep the six-hour workload anchored to the main input.
-		opening, err := load(strings.TrimSuffix(path, ".jsonl") + "-opening.jsonl")
-		if err == nil {
-			for _, r := range opening {
-				if r.MS > start.UnixMilli() {
-					return fmt.Errorf("%s: future opening fix", path)
-				}
-			}
-			rows = append(opening, rows...)
-			sort.SliceStable(rows, func(i, j int) bool { return rows[i].MS < rows[j].MS })
-		} else if !os.IsNotExist(err) {
-			return fmt.Errorf("opening %s: %w", path, err)
 		}
 		for _, name := range []string{"clustered", "burst", "dispersed-outage"} {
 			for seed := int64(1); seed <= 4; seed++ {
@@ -531,4 +520,25 @@ func runTrafficStudy(dst io.Writer, paths []string, selected string) error {
 	}
 	w.Flush()
 	return w.Error()
+}
+
+func loadTrafficArchive(path string) ([]report, time.Time, error) {
+	rows, err := load(path)
+	if err != nil {
+		return nil, time.Time{}, err
+	}
+	start := time.UnixMilli(rows[0].MS).UTC().Truncate(time.Hour)
+	opening, err := load(strings.TrimSuffix(path, ".jsonl") + "-opening.jsonl")
+	if err == nil {
+		for _, r := range opening {
+			if r.MS > start.UnixMilli() {
+				return nil, time.Time{}, fmt.Errorf("%s: future opening fix", path)
+			}
+		}
+		rows = append(opening, rows...)
+		sort.SliceStable(rows, func(i, j int) bool { return rows[i].MS < rows[j].MS })
+	} else if !os.IsNotExist(err) {
+		return nil, time.Time{}, fmt.Errorf("opening %s: %w", path, err)
+	}
+	return rows, start, nil
 }
