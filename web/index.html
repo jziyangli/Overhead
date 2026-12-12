@@ -34,12 +34,11 @@
     <div id="overview-area" class="card row" hidden><div class="with-icon"><svg aria-hidden="true"><use href="#pin"/></svg><div><strong>Detection area</strong><div id="overview-location"></div><p id="overview-range"></p></div></div><button id="change-area">Change area</button></div>
     <h2>Latest flight</h2>
     <div class="card row"><div class="with-icon"><svg aria-hidden="true"><use href="#plane"/></svg><div><h2 id="latest-title">No flights detected yet</h2><p class="lines" id="latest-detail"></p><p id="latest-time"></p></div></div><a class="button" href="#history">View flight history</a></div>
-    <a class="secondary-link" href="#demo">Explore the Seattle demo</a>
   </section>
   <section id="history" hidden>
     <div class="row"><h1 tabindex="-1">Flight history</h1><button id="clear-history" disabled>Clear history</button></div>
-    <div class="row"><label class="search">Search flights<input id="search" type="search" placeholder="Callsign, aircraft or registration"></label><button id="open">Open Windows history file</button><input id="file" type="file" accept=".json" hidden></div>
-    <div id="import-info" class="card row" hidden><div><strong>Windows history file</strong><p>Read-only in this tab. Not uploaded or added to your live history.</p></div><button id="reset">Close file</button></div>
+    <div class="row"><label class="search">Search flights<input id="search" type="search" placeholder="Callsign, aircraft or registration"></label><button id="open">Open desktop history file</button><input id="file" type="file" accept=".json" hidden></div>
+    <div id="import-info" class="card row" hidden><div><strong>Desktop history file</strong><p>Read-only in this tab. Not uploaded or added to your live history.</p></div><button id="reset">Close file</button></div>
     <flight-list id="all"></flight-list>
     <dialog id="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-desc"><h2 id="clear-title">Clear flight history?</h2><p id="clear-desc">This removes all saved flights. You can't undo this.</p><form method="dialog" class="actions"><button value="cancel" autofocus>Cancel</button><button value="clear">Clear</button></form></dialog>
   </section>
@@ -72,7 +71,7 @@
     <details id="data-settings"><summary><svg aria-hidden="true"><use href="#globe"/></svg><span><strong>Aircraft data</strong><small id="data-summary"></small></span></summary>
       <form id="data-form" class="editor" autocomplete="off">
         <label>Aircraft provider<select disabled><option>flyitalyadsb.com</option></select></label>
-        <p>FlyItalyADSB supports direct browser access. The other Windows providers and optional departure-history lookups are not available here.</p>
+        <p>FlyItalyADSB supports direct browser access. The other desktop providers and optional departure-history lookups are not available here.</p>
         <label>FlyItalyADSB API key<input name="Key" type="password" autocomplete="off" spellcheck="false" required></label>
         <div class="fields"><label>Target interval (seconds)<input name="Interval" type="number" min="10" max="600" required></label><label>Time away before another alert (min)<input name="Reentry" type="number" min="1" max="120" required></label></div>
         <label class="check"><input name="Adaptive" type="checkbox">Check more often as aircraft approach</label>
@@ -86,21 +85,9 @@
       <div class="row"><button id="live-notifications">Allow browser notifications</button><button id="test-notification">Send test</button></div><p id="live-delivery" role="status"></p></div>
     <h2>General</h2>
     <div class="card stack"><label class="row">Monitoring<input id="monitoring" type="checkbox" role="switch"></label><p id="live-status" role="status"></p>
-      <div class="row"><div><strong>Start at sign-in</strong><p>Windows app only. On the web, keep this tab open; closing or reloading stops monitoring.</p></div></div>
+      <div class="row"><div><strong>Start at sign-in</strong><p>Not available in the browser. Keep this tab open; closing or reloading stops monitoring.</p></div></div>
       <label class="row">App theme<select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>
-    <h2>About</h2><div class="card row"><div><strong>Overhead</strong><p>For personal use only. Unsuitable for navigation.</p><p>History is local to this browser. Open a Windows history file from Flight history; nothing syncs between devices.</p><a href="#demo">Explore the Seattle demo</a></div><a class="button" href="https://github.com/jziyangli/Overhead/releases/latest">Get for Windows</a></div>
-  </section>
-  <section id="demo" hidden>
-    <a href="#overview">Back to Overview</a><h1 tabindex="-1">Seattle demo</h1>
-    <div class="card stack"><strong>Simulated flights · May 14, 2026</strong><p>Explore the detection engine without a location or key. Demo flights never send alerts or appear in your flight history.</p>
-      <div class="actions"><button id="replay" disabled>Replay flights</button><span id="demo-status" role="status">Loading demo…</span></div></div>
-    <details><summary><span><strong>Demo detection area</strong><small id="demo-area"></small></span></summary><form id="filters" class="editor"><div class="fields">
-      <label>Radius (miles)<input name="Radius" type="number" min="0.1" max="50" step="0.1" required></label>
-      <label>Minimum altitude (ft)<input name="MinAlt" type="number" min="-1500" max="100000" required></label>
-      <label>Maximum altitude (ft)<input name="MaxAlt" type="number" min="-1500" max="100000" required></label></div>
-      <label class="check"><input name="EstimatedCrossings" type="checkbox">Include estimated crossings</label>
-      <div class="actions"><button class="accent" id="apply">Apply detection area</button><button type="button" id="defaults">Restore defaults</button></div><output></output></form></details>
-    <flight-list id="recent"></flight-list>
+    <h2>About</h2><div class="card row"><div><strong>Overhead</strong><p>For personal use only. Unsuitable for navigation.</p><p>History is local to this browser. Open a desktop history file from Flight history; nothing syncs between devices.</p></div><a class="button" href="https://github.com/jziyangli/Overhead/releases/latest">Get for Windows</a></div>
   </section>
 </main>
 </body>

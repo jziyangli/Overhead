@@ -18,14 +18,18 @@ def navigate(page, destination):
 
 
 def check_live(browser, url):
-    ctx = browser.new_context(geolocation={"latitude":12.345678,"longitude":34.567891},
-                              permissions=["geolocation","notifications"])
-    ctx.add_init_script("""window.testBanners = [];
-        ServiceWorkerRegistration.prototype.showNotification = async function(title, options) {
-            window.testBanners.push({title, ...options});
-            document.documentElement.dataset.testBanners = String(window.testBanners.length);
-        };""")
+    def notification_context():
+        ctx = browser.new_context(geolocation={"latitude":12.345678,"longitude":34.567891},
+                                  permissions=["geolocation","notifications"])
+        ctx.add_init_script("""window.testBanners = [];
+            ServiceWorkerRegistration.prototype.showNotification = async function(title, options) {
+                window.testBanners.push({title, ...options});
+                document.documentElement.dataset.testBanners = String(window.testBanners.length);
+            };""")
+        ctx.route("**/*", network)
+        return ctx
     polls = []
+    before_enrichment = None
     def network(route):
         req = route.request
         cors = {"Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"x-api-key",
@@ -39,16 +43,18 @@ def check_live(browser, url):
             assert req.headers.get("x-api-key") == "fixture-only"
             aircraft = dict(hex="abc123", flight="TEST123", desc="Test jet", r="NTEST",
                             alt_baro=8000, gs=220, lat=12.345678, lon=34.567891, seen_pos=0)
-            route.fulfill(headers=cors, json={"now":time.time(),"ac":[aircraft, dict(aircraft,hex="abc124",alt_baro=90000)],"total":2})
+            route.fulfill(headers=cors, json={"now":time.time()-2,"ac":[aircraft, dict(aircraft,hex="abc124",alt_baro=90000)],"total":2})
         elif req.url == "https://api.adsbdb.com/v0/callsign/TEST123":
             assert "x-api-key" not in req.headers
             assert page.evaluate("JSON.parse(localStorage['overhead.live.history.v1']).pending[0].Callsign") == "TEST123"
+            if before_enrichment:
+                before_enrichment()
             route.fulfill(headers=cors, json={"response":{"flightroute":{"callsign_icao":"TEST123","callsign_iata":"TT123",
                 "airline":{"name":"Test Air"},"origin":{"iata_code":"AAA"},"destination":{"iata_code":"BBB"}}}})
         else:
             route.abort()
             raise AssertionError("Unexpected external request in offline fixture")
-    ctx.route("**/*", network)
+    ctx = notification_context()
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -63,8 +69,12 @@ def check_live(browser, url):
         tab.get_by_role("button", name="Apply data settings").click()
         navigate(tab, "overview")
         tab.click("#monitor-action")
+    # Resume on a clock that is subsequently corrected backwards. Fresh real flights must still alert.
+    page.evaluate("""() => { const clock = Date.now; Date.now = () => clock() + 3600000;
+        try { document.dispatchEvent(new Event('resume')); } finally { Date.now = clock; } }""")
     setup(page)
     page.locator("html[data-test-banners='1']").wait_for(timeout=20000)
+    assert page.workers[0].evaluate("typeof self.overheadReplay") == "undefined"
     banner = page.evaluate("window.testBanners[0]")
     assert banner["title"] == "TEST123 · Test Air TT123 (callsign reference)"
     assert banner["body"] == "Test jet · NTEST · 0.00 mi away · 8000 ft pressure alt. · 220 kt"
@@ -136,10 +146,32 @@ def check_live(browser, url):
     page.locator("#live-notice").filter(has_text="TEST123").wait_for()
     assert len(polls) == 2 and "In-page alerts only" in page.inner_text("#live-delivery")
     ctx.close()
-    print("PASS foreground live monitoring, native notification payload, privacy, quota and tab lock")
+    # Change delivery eligibility after the encounter is committed but before its notification.
+    for reason in ("other-tab", "resume"):
+        ctx = notification_context()
+        page = ctx.new_page()
+        page.goto(url)
+        if reason == "other-tab":
+            other = ctx.new_page()
+            other.goto(url)
+            before_enrichment = lambda: other.uncheck("#flight-notifications")
+        else:
+            before_enrichment = lambda: page.evaluate("document.dispatchEvent(new Event('resume'))")
+        setup(page)
+        page.locator("#overview-status").filter(has_text="Next check:").wait_for()
+        state = page.evaluate("JSON.parse(localStorage['overhead.live.history.v1'])")
+        assert len(state["flights"]) == len(state["delivered"]) == 1 and not state["pending"]
+        assert page.locator("#live-notice").is_hidden() and not page.evaluate("window.testBanners")
+        if reason == "other-tab":
+            assert not page.locator("#flight-notifications").is_checked()
+            other.check("#flight-notifications")
+            page.locator("#flight-notifications:checked").wait_for(state="attached")
+        ctx.close()
+    print("PASS foreground live monitoring, notification opt-out across tabs, resume and clock correction, privacy, quota and tab lock")
 
 
 root = Path(__file__).resolve().parents[1] / ".build-tools"
+assert not any((root/"pages"/"Overhead"/name).exists() for name in ("demo.js", "sample.json"))
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=root/"pages"))
 Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as p:
@@ -149,8 +181,10 @@ with sync_playwright() as p:
         errors, requests = [], []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda req: requests.append(req.url))
-        page.goto(f"http://127.0.0.1:{server.server_port}/Overhead/")
+        page.goto(f"http://127.0.0.1:{server.server_port}/Overhead/" + ("#demo" if width == 320 else ""))
         page.wait_for_selector("#location-form")
+        assert page.url.endswith("#settings")
+        assert page.locator('#demo, #replay, a[href="#demo"]').count() == 0
         def check(name):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,name)
             if os.getenv("OVERHEAD_SCREENSHOTS"):
@@ -188,19 +222,6 @@ with sync_playwright() as p:
         navigate(page,"overview")
         assert "0.5 mi radius" in page.inner_text("#overview-area") and "above site" in page.inner_text("#overview-range")
         assert "notifications are off" in page.inner_text("#overview-delivery")
-        page.get_by_role("link",name="Explore the Seattle demo").click()
-        page.locator("#recent details").first.wait_for(timeout=10000)
-        assert page.locator("#recent details").count() == 7
-        page.click("#replay")
-        assert page.locator("#recent details").count() == 1
-        page.click("#replay")
-        page.click("#demo>details>summary")
-        page.fill("#filters [name=Radius]", "0.5")
-        page.fill("#filters [name=MinAlt]", "5000")
-        page.uncheck("#filters [name=EstimatedCrossings]")
-        page.click("#apply")
-        page.locator("#demo-status").filter(has_text="1 simulated detection").wait_for()
-        assert "ASA328" in page.inner_text("#recent")
         navigate(page,"history")
         page.wait_for_selector("#history")
         assert not page.locator("#all details").count()

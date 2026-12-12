@@ -9,6 +9,11 @@ import (
 	"overhead/internal/core"
 )
 
+type filters struct {
+	Radius, MinAlt, MaxAlt float64
+	EstimatedCrossings     bool
+}
+
 type liveStart struct {
 	Lat, Lon *float64
 	Key      string

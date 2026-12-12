@@ -18,10 +18,6 @@ function history() {
   }
   return h;
 }
-function fresh(f) {
-  const age = Date.now() - Date.parse(f.Time);
-  return age >= -30000 && age < 60000;
-}
 function body(f) {
   return [f.InferredOrigin && 'Inferred departure: ' + f.InferredOrigin, f.Aircraft + ' · ' + f.Position].filter(Boolean).join('\n');
 }
@@ -61,7 +57,13 @@ export function initializeLive({showFlights, status, running, report, notificati
     if (e.data === 'overhead:live-history') openHistory();
   });
   async function notify(f, run, test = false) {
-    const current = () => test || (notificationsEnabled() && fresh(f) && Date.parse(f.Time) >= resumed && active === run);
+    const detected = Date.parse(f.Time);
+    const current = () => {
+      if (test) return true;
+      const now = Date.now(), age = now - detected;
+      if (resumed > now) resumed = 0;
+      return active === run && age >= -30000 && age < 60000 && detected >= resumed && notificationsEnabled();
+    };
     if (!current()) return;
     const text = test ? 'SEA → LAX (example)\n' + body(f) : body(f);
     $('live-notice').textContent = f.Title + '\n' + text;

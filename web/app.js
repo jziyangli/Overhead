@@ -1,5 +1,4 @@
 import { setupMonitoring } from './settings.js';
-import { setupDemo } from './demo.js';
 
 const $ = id => document.getElementById(id);
 const stamp = new Intl.DateTimeFormat(undefined, {dateStyle:'medium',timeStyle:'short'});
@@ -22,13 +21,12 @@ function departure(f) {
     ? `Provider-reported departure: ${code}` : '';
 }
 class FlightList extends HTMLElement {
-  show(items, demo = false, empty = 'No flights detected yet.') {
+  show(items, empty) {
     const expanded = new Set([...this.querySelectorAll('details[open]')].map(d => d.dataset.key));
     const focused = this.contains(document.activeElement) ? document.activeElement : null;
     const focusKey = focused?.closest('details')?.dataset.key;
-    const tz = demo ? {timeZone:'America/Los_Angeles'} : {};
-    const day = new Intl.DateTimeFormat(undefined,{dateStyle:'full',...tz});
-    const time = new Intl.DateTimeFormat(undefined,{timeStyle:'short',...tz});
+    const day = new Intl.DateTimeFormat(undefined,{dateStyle:'full'});
+    const time = new Intl.DateTimeFormat(undefined,{timeStyle:'short'});
     const rows = [], sorted = [...items].sort((a,b) => Date.parse(b.Time)-Date.parse(a.Time));
     let lastDay, restore;
     for (const f of sorted) {
@@ -38,7 +36,7 @@ class FlightList extends HTMLElement {
       entry.dataset.key = f.EncounterId || `${f.Time}:${f.Title}`; entry.open = expanded.has(entry.dataset.key);
       const label = document.createElement('span');
       label.append(element('strong',f.Title), element('small',f.Position));
-      const when = element('time',time.format(date) + (demo ? ' PT' : '')); when.dateTime = f.Time;
+      const when = element('time',time.format(date)); when.dateTime = f.Time;
       summary.append(label,when);
       const more = document.createElement('div'); more.className = 'more';
       const origin = departure(f);
@@ -66,7 +64,7 @@ let flights = [], imported = null, page, destinationFocus;
 function showHistory() {
   const q = $('search').value.toLowerCase().trim();
   const source = imported ?? flights;
-  $('all').show(source.filter(f => [f.Title,f.Aircraft,f.Callsign,f.Registration].join(' ').toLowerCase().includes(q)), false,
+  $('all').show(source.filter(f => [f.Title,f.Aircraft,f.Callsign,f.Registration].join(' ').toLowerCase().includes(q)),
     q ? 'No flights match this search.' : imported ? 'No flights in this file.' : 'No flights detected yet.');
   $('import-info').hidden = imported === null;
   $('clear-history').disabled = imported !== null || !flights.length;
@@ -91,7 +89,6 @@ function focusSetting(name) {
   else { destinationFocus.focus(); destinationFocus = null; }
 }
 const live = setupMonitoring({showFlights, openHistory, focusSetting, report});
-const demo = setupDemo(report);
 const compact = matchMedia('(max-width:699px)');
 function menu(open) {
   document.body.classList.toggle('menu-open',open);
@@ -107,10 +104,9 @@ $('nav').onclick = e => {
 };
 function navigate(event) {
   if (page === 'settings') live.leaveSettings();
-  if (page === 'demo') demo.stop();
   if (event) report('');
   const hash = location.hash.slice(1);
-  page = ['overview','history','settings','demo'].includes(hash) ? hash : 'settings';
+  page = ['overview','history','settings'].includes(hash) ? hash : 'settings';
   if (page !== hash) history.replaceState(null,'','#'+page);
   for (const section of document.querySelectorAll('main>section')) section.hidden = section.id !== page;
   for (const a of $('nav').querySelectorAll('a')) {
@@ -118,7 +114,6 @@ function navigate(event) {
   }
   menu(false);
   if (page === 'history') showHistory();
-  if (page === 'demo') void demo.open();
   const title = $(page).querySelector('h1');
   document.title = title.textContent+' · Overhead';
   if (destinationFocus) { destinationFocus.focus(); destinationFocus = null; }

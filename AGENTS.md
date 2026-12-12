@@ -4,7 +4,7 @@ Overhead is a personal Windows 11 tray application for timely aircraft notificat
 
 ## User experience
 
-* Use the Windows app as the baseline for other platforms: preserve the Overview, Flight history and Settings workflows, labels, units and evidence distinctions. Explain unavoidable differences at the relevant control. Keep demonstrations separate from monitoring.
+* Use the Windows app as the baseline for other platforms: preserve the Overview, Flight history and Settings workflows, labels, units and evidence distinctions. Explain unavoidable differences at the relevant control. Keep historical replay in offline validation, not in the web client.
 
 * Maintain a single instance, sign-in startup, tray controls, native notifications, and accessible Overview, Settings and Flight History pages. Respect Do not disturb, notification preferences, theme, accent, text scale, DPI and keyboard navigation. Prefer WinUI native controls and Microsoft Windows application guidance.
 * Support on-demand Windows location services, explicit U.S. Census address lookup and manual coordinates. Preserve horizontal radius, altitude filters, location, provider, startup choice and history across upgrades.

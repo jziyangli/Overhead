@@ -26,8 +26,8 @@ html {scroll-padding-top:56px}
 section,.stack,.editor {display:grid;align-content:start;gap:12px}
 h1,h2,p {margin:0} h1 {font-size:1.8rem;line-height:1.3} h2 {font-size:1.28rem}
 h1,h2,strong {font-weight:600} section>h2 {margin-top:8px}
-p,small,output,.secondary-link {color:var(--secondary)} small {display:block;font-size:.9rem}
-a {color:var(--accent)} .secondary-link {justify-self:start}
+p,small,output {color:var(--secondary)} small {display:block;font-size:.9rem}
+a {color:var(--accent)}
 button,.button,select,input:not([type=checkbox]) {font:inherit;font-size:.94rem;color:inherit;background:var(--card);border:1px solid var(--stroke);border-radius:5px;padding:6px 12px;min-height:34px}
 button,.button {cursor:pointer;text-decoration:none;justify-self:start;text-align:center}
 button:hover,.button:hover {background:light-dark(#f1f1f1,#393939)}

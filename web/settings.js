@@ -13,18 +13,20 @@ function valid(p) {
     ['AGL','IncludeUnknown','Adaptive','EstimatedCrossings','Notifications'].every(k => typeof p[k] === 'boolean');
 }
 
+function readPrefs() {
+  const raw = localStorage.getItem(prefKey);
+  if (raw === null) return {...defaults};
+  const value = JSON.parse(raw);
+  if (!valid(value)) throw Error('Invalid saved detection settings.');
+  return value;
+}
+
 export function setupMonitoring({showFlights, openHistory, focusSetting, report}) {
   const area = $('area-form'), data = $('data-form'), loc = $('location-form');
   let prefs = {...defaults}, location, candidate, lookup = 0, key = '', running = false, wanted = false;
   let task, revision = 0, storageOK = true;
-  try {
-    const raw = localStorage.getItem(prefKey);
-    if (raw !== null) {
-      const p = JSON.parse(raw);
-      if (!valid(p)) throw Error();
-      prefs = p;
-    }
-  } catch { storageOK = false; report('Cannot load saved detection settings. Monitoring is paused to protect your data.'); }
+  try { prefs = readPrefs(); }
+  catch { storageOK = false; report('Cannot load saved detection settings. Monitoring is paused to protect your data.'); }
   function feedback(form, text) { form.querySelector('output').textContent = text; }
   for (const form of [loc,area,data]) form.oninput = () => feedback(form, '');
   function status(text) {
@@ -46,15 +48,30 @@ export function setupMonitoring({showFlights, openHistory, focusSetting, report}
     $('overview-delivery').textContent = prefs.Notifications ? '' : 'Flight notifications are off.';
     $('monitor-action').disabled = $('monitoring').disabled = !storageOK;
   }
+  function syncNotifications() {
+    let enabled;
+    try { enabled = readPrefs().Notifications; }
+    catch { enabled = false; report('Cannot read notification preferences. Flight alerts are suppressed; history is still recorded.'); }
+    if (enabled !== prefs.Notifications) { prefs.Notifications = enabled; render(); }
+    if (!enabled) $('live-notice').hidden = true;
+    return enabled;
+  }
+  window.addEventListener('storage', e => {
+    if (e.key === prefKey || e.key === null) syncNotifications();
+  });
   const live = initializeLive({showFlights, openHistory, report, status,
-    running:value => { running = value; render(); }, notificationsEnabled:() => prefs.Notifications});
+    running:value => { running = value; render(); }, notificationsEnabled:syncNotifications});
   function setPrefs(changes) {
     if (!storageOK) { report('Saved settings cannot be read. They have not been replaced.'); return false; }
-    const next = {...prefs, ...changes};
-    if (!valid(next)) { report('Check the detection area, interval and time away. Nothing was changed.'); return false; }
-    try { localStorage.setItem(prefKey, JSON.stringify(next)); }
+    let next;
+    try {
+      next = {...readPrefs(), ...changes};
+      if (!valid(next)) { report('Check the detection area, interval and time away. Nothing was changed.'); return false; }
+      localStorage.setItem(prefKey, JSON.stringify(next));
+    }
     catch { report('Could not save settings. Nothing was changed. Check browser storage.'); return false; }
-    prefs = next;
+    // Detection edits apply to this tab's worker; the notification switch is origin-wide.
+    prefs = {...prefs, ...changes, Notifications:next.Notifications};
     render();
     return true;
   }
