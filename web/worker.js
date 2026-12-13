@@ -9,7 +9,7 @@ const ready = WebAssembly.instantiateStreaming(fetch('./overhead.wasm'), go.impo
 onmessage = async ({ data }) => {
   try {
     await ready;
-    postMessage(JSON.parse(overheadReplay(JSON.stringify(data))));
+    overheadLive(data.live, JSON.stringify(data.input ?? null), result => postMessage(JSON.parse(result)));
   } catch {
     postMessage({ Error: 'Could not start the flight engine. Reload to try again.' });
   }
