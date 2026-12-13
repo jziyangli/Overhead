@@ -19,12 +19,14 @@
   <symbol id="plane" viewBox="0 0 24 24"><path d="M10.5 9V5c0-4 3-4 3 0v4l8 5v2l-8-2.4V19l2 1.5V22L12 21l-3.5 1v-1.5l2-1.5v-5.4l-8 2.4v-2Z"/></symbol>
   <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
 </svg>
+<div class="navigation-shell">
 <header><button id="menu" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false">☰</button><a class="brand" href="#overview"><img src="./Overhead.ico" alt="" width="24" height="24">Overhead</a></header>
 <nav id="nav" aria-label="Main">
   <a href="#overview" title="Overview"><svg aria-hidden="true"><use href="#home"/></svg><span>Overview</span></a>
   <a href="#history" title="Flight history"><svg aria-hidden="true"><use href="#clock"/></svg><span>Flight history</span></a>
   <a href="#settings" title="Settings"><svg aria-hidden="true"><use href="#gear"/></svg><span>Settings</span></a>
 </nav>
+</div>
 <main>
   <noscript>Enable JavaScript for Overhead or <a href="https://github.com/jziyangli/Overhead/releases/latest">get the Windows app</a>.</noscript>
   <p id="error" role="alert" hidden></p><div id="live-notice" class="card notice" role="status" hidden></div>
@@ -47,7 +49,7 @@
     <h2>Detection</h2>
     <details id="location-settings" open><summary><svg aria-hidden="true"><use href="#pin"/></svg><span><strong>Monitoring location</strong><small id="location-summary">Choose a location</small></span></summary>
       <form class="editor" id="location-form" autocomplete="off">
-        <p>Choose where Overhead should notify you when an aircraft passes nearby.</p>
+        <p>Choose your monitoring location. To monitor in this tab, you’ll also need a FlyItalyADSB API key.</p>
         <label>Location method<select id="method"><option value="device">Use this device’s location</option><option value="address">Search by address</option><option value="manual">Enter coordinates</option></select></label>
         <button id="locate" type="button">Get current location</button>
         <div id="address-help" hidden><a href="https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?form" target="_blank" rel="noopener noreferrer">Find address with U.S. Census (new tab)</a><p>Enter a U.S. street address there, then copy the latitude (Y) and longitude (X) here. No address is sent by Overhead.</p></div>
@@ -77,7 +79,7 @@
         <label class="check"><input name="Adaptive" type="checkbox">Check more often as aircraft approach</label>
         <label class="check"><input name="EstimatedCrossings" type="checkbox">Include estimated crossings</label>
         <p>Use the key authorized for this deployment. The key stays in this tab. ADSBDB receives callsigns and aircraft IDs. <a href="https://flyitalyadsb.com/terms/">Provider terms</a> · Flight data: <a href="https://flyitalyadsb.com/">FlyItalyADSB</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p>
-        <button class="accent">Apply data settings</button><output></output><button type="button" class="step" id="next-monitor" hidden>Go to monitoring</button>
+        <button class="accent">Apply data settings</button><output></output><button type="button" class="step" id="next-monitor" hidden>Start monitoring</button>
       </form>
     </details>
     <h2>Notifications</h2>

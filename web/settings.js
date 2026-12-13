@@ -24,13 +24,18 @@ function readPrefs() {
 export function setupMonitoring({showFlights, openHistory, focusSetting, report}) {
   const area = $('area-form'), data = $('data-form'), loc = $('location-form');
   let prefs = {...defaults}, location, candidate, lookup = 0, key = '', running = false, wanted = false;
-  let task, revision = 0, storageOK = true;
+  let task, revision = 0, storageOK = true, pausedByUser = false;
   try { prefs = readPrefs(); }
   catch { storageOK = false; report('Cannot load saved detection settings. Monitoring is paused to protect your data.'); }
   function feedback(form, text) { form.querySelector('output').textContent = text; }
   for (const form of [loc,area,data]) form.oninput = () => feedback(form, '');
   function status(text) {
     $('overview-status').textContent = $('live-status').textContent = text;
+  }
+  function idleStatus() {
+    if (!location) return 'Choose your monitoring location in Settings.';
+    if (!key) return 'Enter your FlyItalyADSB API key in Settings → Aircraft data.';
+    return pausedByUser ? 'Monitoring paused.' : 'Ready to start monitoring.';
   }
   function render() {
     const range = `${prefs.Radius} mi radius · ${number.format(prefs.MinAlt)}–${number.format(prefs.MaxAlt)} ft` +
@@ -39,8 +44,11 @@ export function setupMonitoring({showFlights, openHistory, focusSetting, report}
     $('data-summary').textContent = `flyitalyadsb.com · ${prefs.Adaptive ? 'Adaptive · ' : ''}${prefs.Interval} s target`;
     $('location-summary').textContent = $('overview-location').textContent = location?.label ?? 'Choose a location';
     $('overview-area').hidden = !location;
-    $('monitor-title').textContent = !location ? 'Set up monitoring' : running ? 'Monitoring on' : 'Monitoring paused';
-    $('monitor-action').textContent = !location ? 'Set monitoring location' : running ? 'Pause monitoring' : 'Resume monitoring';
+    const setupAction = !location ? 'Set monitoring location' : !key ? $('next-data').textContent : null;
+    const startAction = pausedByUser ? 'Resume monitoring' : 'Start monitoring';
+    $('monitor-title').textContent = setupAction ? 'Set up monitoring' : running ? 'Monitoring on' : pausedByUser ? 'Monitoring paused' : 'Monitoring off';
+    $('monitor-action').textContent = setupAction ?? (running ? 'Pause monitoring' : startAction);
+    $('next-monitor').textContent = startAction;
     $('monitoring').checked = running;
     $('next-data').hidden = !location || Boolean(key);
     $('next-monitor').hidden = !location || !key || running;
@@ -78,18 +86,23 @@ export function setupMonitoring({showFlights, openHistory, focusSetting, report}
   async function setMonitoring(on) {
     const id = ++revision;
     wanted = on;
-    if (running) live.stop();
+    if (running) {
+      pausedByUser = !on;
+      live.stop();
+    }
     await task;
-    if (revision !== id || !on) return;
+    if (revision !== id) return;
+    if (!on) { status(idleStatus()); return; }
     if (!location || !key) {
       wanted = false; render();
       const section = location ? 'data' : 'location';
       focusSetting(section);
-      feedback(location ? data : loc, location ? 'Enter your authorized key and apply data settings before resuming.' : 'Apply a monitoring location first.');
+      feedback(location ? data : loc, location ? 'Enter your FlyItalyADSB API key, then select Apply data settings.' : 'Apply a monitoring location first.');
       return;
     }
     const {Lat,Lon} = location;
     const {Radius,MinAlt,MaxAlt,EstimatedCrossings,AGL,Elevation,IncludeUnknown,Interval,Adaptive,Reentry} = prefs;
+    pausedByUser = false;
     task = live.start({Lat,Lon,Key:key, Filters:{Radius,MinAlt,MaxAlt,EstimatedCrossings},
       Options:{AGL,Elevation,IncludeUnknown,Interval,Adaptive,Reentry}});
     await task;
@@ -100,7 +113,7 @@ export function setupMonitoring({showFlights, openHistory, focusSetting, report}
   $('monitoring').onchange = e => void setMonitoring(e.target.checked);
   $('change-area').onclick = () => focusSetting('area');
   $('next-data').onclick = () => focusSetting('data');
-  $('next-monitor').onclick = () => $('monitoring').focus();
+  $('next-monitor').onclick = () => { $('monitoring').focus(); void setMonitoring(true); };
   $('flight-notifications').onchange = e => {
     if (!setPrefs({Notifications:e.target.checked})) render();
     if (!prefs.Notifications) $('live-notice').hidden = true;
@@ -137,7 +150,7 @@ export function setupMonitoring({showFlights, openHistory, focusSetting, report}
     } else if (candidate) location = candidate;
     else return;
     feedback(loc, 'Location applied for this tab.');
-    if (!running) status(key ? 'Monitoring paused.' : 'Add your FlyItalyADSB key in Settings → Aircraft data, then resume monitoring.');
+    if (!running) status(idleStatus());
     applied();
   };
   for (const k of ['Radius','MinAlt','MaxAlt','Elevation']) area.elements[k].value = prefs[k];
@@ -165,15 +178,15 @@ export function setupMonitoring({showFlights, openHistory, focusSetting, report}
     if (setPrefs({Interval:f.Interval.valueAsNumber, Reentry:f.Reentry.valueAsNumber,
       Adaptive:f.Adaptive.checked, EstimatedCrossings:f.EstimatedCrossings.checked})) {
       key = nextKey; feedback(data, 'Data settings saved. The key stays in this tab.');
-      if (!running && location) status('Ready. Resume monitoring on Overview or turn on Monitoring below.');
+      if (!running) status(idleStatus());
       applied();
     }
   };
   window.addEventListener('pagehide', () => {
-    ++revision; wanted = false; key = ''; location = null; loc.reset(); data.elements.Key.value = ''; updateMethod(); render();
-    status('Choose your monitoring location in Settings.');
+    ++revision; wanted = false; pausedByUser = false; key = ''; location = null; loc.reset(); data.elements.Key.value = ''; updateMethod(); render();
+    status(idleStatus());
   });
-  updateMethod(); elevation(); render(); status('Choose your monitoring location in Settings.');
+  updateMethod(); elevation(); render(); status(idleStatus());
   return {clearHistory:live.clearHistory, leaveSettings:() => {
     lookup++;
     if ($('candidate').textContent === 'Looking up location…') $('candidate').textContent = '';

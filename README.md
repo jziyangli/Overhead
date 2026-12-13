@@ -8,7 +8,7 @@
 
 ## Features
 
-[Open the web app](https://jziyangli.github.io/Overhead/). Set up **Monitoring location** and **Aircraft data** in **Settings**, pause or resume on **Overview**, and review encounters in **Flight history**. The tab calls FlyItalyADSB directly using your authorized key. Keep it open for live alerts, or use a desktop app for background monitoring. [Web setup and privacy](docs/web.md)
+[Open the web app](https://jziyangli.github.io/Overhead/). Set up **Monitoring location** and **Aircraft data** in **Settings**, then select **Start monitoring**. Pause or resume on **Overview**, and review encounters in **Flight history**. The tab calls FlyItalyADSB directly using your authorized key. Keep it open for live alerts, or use a desktop app for background monitoring. [Web setup and privacy](docs/web.md)
 
 - **Choose your airspace.** Set a radius in miles and an altitude range in feet. Use Windows location, look up a U.S. address, or enter coordinates.
 - **Identify a flight.** See the airline, callsign, aircraft model, registration, altitude, distance and speed when available.

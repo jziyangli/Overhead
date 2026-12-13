@@ -206,7 +206,6 @@ export function initializeLive({showFlights, status, running, report, notificati
         if (run.signal.aborted) return;
         await monitor(run, input);
       });
-      status('Monitoring paused.');
     } catch (e) {
       const message = e instanceof SyntaxError ? 'Damaged live storage. Monitoring stopped without replacing it.' :
         e instanceof DOMException ? 'Live monitoring unavailable. Check browser permissions and storage.' : e.message;

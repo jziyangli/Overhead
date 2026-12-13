@@ -58,22 +58,31 @@ def check_live(browser, url):
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(url + "#live")
+    page.goto(url)
     page.wait_for_selector("#location-form")
     assert not polls
-    def setup(tab):
+    def setup(tab, *, from_settings=False):
         tab.click("#locate")
         tab.click("#apply-location:enabled")
-        tab.click("#next-data")
+        if not from_settings:
+            navigate(tab, "overview")
+            tab.get_by_role("heading", name="Set up monitoring", exact=True).wait_for()
+        tab.get_by_role("button", name="Set up aircraft data", exact=True).click()
+        tab.locator("#data-form [name=Key]:focus").wait_for()
         tab.fill("#data-form [name=Key]", "fixture-only")
         tab.get_by_role("button", name="Apply data settings").click()
-        navigate(tab, "overview")
-        tab.click("#monitor-action")
+        if from_settings:
+            assert not polls and not tab.locator("#monitoring").is_checked()
+        else:
+            navigate(tab, "overview")
+        tab.get_by_role("button", name="Start monitoring", exact=True).click()
     # Resume on a clock that is subsequently corrected backwards. Fresh real flights must still alert.
     page.evaluate("""() => { const clock = Date.now; Date.now = () => clock() + 3600000;
         try { document.dispatchEvent(new Event('resume')); } finally { Date.now = clock; } }""")
-    setup(page)
+    setup(page, from_settings=True)
     page.locator("html[data-test-banners='1']").wait_for(timeout=20000)
+    navigate(page, "overview")
+    assert page.get_by_role("button", name="Pause monitoring", exact=True).is_visible()
     assert page.workers[0].evaluate("typeof self.overheadReplay") == "undefined"
     banner = page.evaluate("window.testBanners[0]")
     assert banner["title"] == "TEST123 · Test Air TT123 (callsign reference)"
@@ -98,6 +107,7 @@ def check_live(browser, url):
     other.goto(url + "#live")
     setup(other)
     other.locator("#error").filter(has_text="Another Overhead tab is already monitoring.").wait_for()
+    assert other.get_by_role("button", name="Start monitoring", exact=True).is_visible()
     other.close()
     page.locator("#all summary").first.press("Enter")
     assert "Destination unavailable" in page.inner_text("#all") and "Unverified callsign reference: AAA" in page.inner_text("#all")
@@ -110,6 +120,7 @@ def check_live(browser, url):
     page.get_by_text("No flights detected yet.",exact=True).wait_for()
     navigate(page,"overview")
     page.get_by_role("button",name="Pause monitoring").click()
+    page.get_by_role("heading",name="Monitoring paused",exact=True).wait_for()
     page.get_by_role("button",name="Resume monitoring").click()
     page.locator("#overview-status").filter(has_text="Next check:").wait_for()
     assert len(polls) == 1 and page.evaluate("window.testBanners.length") == 2
@@ -177,7 +188,7 @@ Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     browser = p.chromium.launch(channel=os.getenv("OVERHEAD_BROWSER_CHANNEL", "chrome"))
     for width in [1280, 820, 390, 320]:
-        page = browser.new_page(viewport={"width": width, "height": 920}, color_scheme="light")
+        page = browser.new_page(viewport={"width": width, "height": 920}, color_scheme="light", has_touch=width == 320)
         errors, requests = [], []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda req: requests.append(req.url))
@@ -190,6 +201,7 @@ with sync_playwright() as p:
             if os.getenv("OVERHEAD_SCREENSHOTS"):
                 page.screenshot(path=root/f"{name}-{width}.png", full_page=True)
         check("settings")
+        assert "FlyItalyADSB API key" in page.locator("#location-form").inner_text()
         assert page.locator("#settings h2").all_text_contents() == ["Detection","Notifications","General","About"]
         assert not any(u.endswith("sample.json") for u in requests)
         if width < 700:
@@ -269,6 +281,14 @@ with sync_playwright() as p:
         if width == 320:
             page.emulate_media(forced_colors="active")
             page.locator("html").evaluate("n => n.style.fontSize = '160%'")
+            page.locator("#theme").scroll_into_view_if_needed()
+            page.locator("#menu").tap()
+            toggle = page.locator("#menu").bounding_box()
+            header = page.locator("header").bounding_box()
+            assert page.locator("#nav").bounding_box()["y"] >= header["y"] + header["height"] - 0.5
+            page.touchscreen.tap(toggle["x"] + toggle["width"]/2, toggle["y"] + toggle["height"] - 2)
+            page.locator("#nav").wait_for(state="hidden")
+            assert page.url.endswith("#settings")
             navigate(page,"overview")
             check("large-text-contrast")
             assert page.get_by_role("button",name="Set monitoring location").is_visible()
